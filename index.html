@@ -32,39 +32,29 @@
     </head>
   
     <body>
+        <nav class="uk-navbar-container" uk-navbar>
+            <div class=uk-navbar-left">
+                <a class="uk-navbar-item uk-logo" href="#">
+                    StrollTO Project
+                </a>
+
+                <ul class="uk-navbar-nav">
+                    <li class="uk-active">
+                    </li>
+                    <li>
+                        <a href="#">About Map</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
         <div id="mainpage">
-            <div class="uk-position-relative">
-                <img src="images/light.jpg" width="1800" height="1200" alt="">
-                <div class="uk-position-top">
-                    <nav class="uk-navbar-container uk-navbar-transparent">
-                        <div class="uk-container">
-                    <div uk-navbar>
-                        <div class="uk-navbar-left">
-                            <ul class="uk-navbar-nav">
-                                <li class="uk-active"><a href="#">Active</a></li>
-                                <li><a href="#">Item</a></li>
-                                <li>
-                                    <a href="#">Parent</a>
-                                    <div class="uk-navbar-dropdown">
-                                        <ul class="uk-nav uk-navbar-dropdown-nav">
-                                            <li class="uk-active"><a href="#">Active</a></li>
-                                            <li><a href="#">Item</a></li>
-                                            <li class="uk-nav-header">Header</li>
-                                            <li><a href="#">Item</a></li>
-                                            <li><a href="#">Item</a></li>
-                                            <li class="uk-nav-divider"></li>
-                                            <li><a href="#">Item</a></li>
-                                        </ul>
-                                    </div>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    </nav>
-                </div>
+            <div id="sidebar">
+                <h3>Explore Toronto</h3>
             </div>
             <div id ="map"></div>
         </div>
+     
         <script>
             var map = L.map('map').setView([43.717864, -79.348984], 10);
                 L.tileLayer('https://api.maptiler.com/maps/openstreetmap/256/{z}/{x}/{y}.jpg?key=pvAYR61jpF66DNdIbXKL', {
