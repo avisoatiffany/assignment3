@@ -32,15 +32,6 @@
         maxZoom: 18,
         attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>',
       }).addTo(map);
-
-      Promise.all([
-        fetchData('data/StrollTO4326.geojson'),
-        fetchData('data/Neighbourhoods4326(3).geojson')
-      ])
-      .then(function([strollData, neighbourhoodData]) {
-      console.log(strollData);
-      console.log(neighbourhoodData);
-      });
     </script>
   </body>
 </html>
