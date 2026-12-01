@@ -29,6 +29,11 @@
   
   <body>
     <div id ="map"></div>
+
+    <div uk-sticky="sel-target: .uk-navbar-container; cls-active: uk-navbar-sticky">
+      <nav class="uk-navbar-container" uk-navbar>…</nav>
+    </div>
+
     
     <script>
       var map = L.map('map').setView([43.717864, -79.348984], 10);
