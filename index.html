@@ -35,7 +35,7 @@
 
       Promise.all([
         fetchData('data/StrollTO4326.geojson'),
-        fetchData('data/Neighbourhoods.geojson')
+        fetchData('data/Neighbourhoods4326(3).geojson')
       ])
       .then(function([strollData, neighbourhoodData]) {
       console.log(strollData);
