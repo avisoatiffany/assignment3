@@ -18,17 +18,6 @@
             width: 100%;
             height: calc(100vh - 80px);
         }
-        #sidebar {
-            width: 30%;
-            max-width: 260px;
-            min-width: 120px;
-            padding: 20px;
-            box-sizing: border-box;
-            background-color: #f4f4f4;
-            transition: width 0.3s ease;
-            margin-bottom: 15px;
-            font-size: 20px;
-        }
         #map {
             flex: 1;
             height: 100%; 
@@ -102,8 +91,9 @@
                 </div>
             </div>
         </nav>
-
         <div class="mainpage">
+            <div id="map"></div> 
+        </div>
         <script>
             var map = L.map('map').setView([43.717864, -79.348984], 10);
                 L.tileLayer('https://api.maptiler.com/maps/openstreetmap/256/{z}/{x}/{y}.jpg?key=pvAYR61jpF66DNdIbXKL', {
@@ -112,6 +102,6 @@
             }).addTo(map);
             map.invalidateSize();
         </script>
-        </div>
+
     </body>
 </html>
