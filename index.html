@@ -22,62 +22,15 @@
             flex: 1;
             height: 100%; 
         }
-        #sidebar {
-            width: 30%;
-            max-width: 260px;
-            min-width: 120px;
-            padding: 20px;
-            box-sizing: border-box;
-            background-color: #f4f4f4;
-            transition: width 0.3s ease;
-            margin-bottom: 15px;
-            font-size: 20px;
-        }
-
-        .uk-navbar-container {
-            height: 60px;
-        }
-            
-        .uk-navbar-left, 
-        .uk-navbar-right{
-            padding-top: 10px;
-            padding-bottom: 10px;
-            padding-right: 30px;
-            display: flex;
-            align-items: center;
-        }
-        .uk-navbar-item,
-        .uk-navbar-nav > li > a,
-        .uk-navbar-toggle {
-            min-height: 10px;
-        } 
-        .search-container {
-            margin-right: 30px;
-        }
-        .uk-navbar-left .uk-navbar-nav > li > a {
-            padding-left: 20px;
-        }
         
         @media (max-width: 768px) {
-            #sidebar {
-                width: 180px;
-                min-width: 120px;
-                padding: 12px;
-            }
+            #mainpage {
+                height: calc(100vh - 80px);
         }
         @media (max-width: 480px) {
-            #sidebar {
-                width: 130px;
-                min-width: 130px;
-                padding: 8px;
-            }
-            #sidebar h3 {
-                font-size: 16px;
-            }
-            #sidebar button {
-                font-size: 11px;
-                padding: 0 8px;
-            }
+            #mainpage { 
+                height: calc(100vh - 80px);
+                
         }
     </style>
     
@@ -85,34 +38,8 @@
     </head>
   
     <body>
-        <nav class="uk-navbar-container" uk-navbar>
-            <div class="uk-navbar-left">
-                <ul class="uk-navbar-nav">
-                    <a class="uk-navbar-item uk-logo" href="#">StrollTO Project</a>
-                    <li>
-                        <a href="#">About Map</a>
-                    </li>
-                </ul>
-            </div>
-            
-            <div class="uk-navbar-right">
-                <div class="search-container">
-                    <a class="uk-navbar-toggle" href uk-search-icon></a>
-                    <div class="uk-drop" uk-drop="mode: click; pos: left-center; offset: 5">
-                        <form class="uk-search uk-search-navbar uk-width-1-1">
-                        <input class="uk-search-input" type="search" placeholder="Search" aria-label="Search" autofocus>
-                        </form>
-                    </div>
-                </div>
-
-            </div>
-        </nav>
         
         <div id="mainpage">
-            <div id="sidebar" class="uk-flex uk-flex-column uk-flex-center uk-text-center">
-                <p>Explore Toronto</p>
-                <button class="uk-button uk-button-default">Reset Map</button>
-            </div>
             <div id="map"></div> 
         </div>
         
