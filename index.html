@@ -51,17 +51,9 @@
             margin-right: 0;
         }
         .uk-navbar-container .uk-drop {
-            padding: 0px;
-            width: 280px;
-            max-height: 45px;
-            display: flex;
+            padding: 6px 10px;
+            widht: 240px;
         }
-        .uk-navbar-container .uk-search-input {
-            height: 34px;
-            font-size: 14px;
-            padding: 0;
-        }
-            
     </style>
     
     <title>Map</title>
@@ -78,7 +70,7 @@
                 <div class="uk-navbar-right">
                     <div class="search-container">
                         <a class="uk-navbar-toggle" href uk-search-icon></a>
-                        <div class="uk-drop" uk-drop="mode: click; pos: left-center; offset: 4">
+                        <div class="uk-drop" uk-drop="mode: click; pos: left-center; target: .uk-navbar-left h3; offset: 6">
                             <form class="uk-search uk-search-navbar uk-width-1-1 uk-flex uk-flex-middle">
                                 <input class="uk-search-input" type="search" placeholder="Search" aria-label="Search" autofocus>
                             </form>
