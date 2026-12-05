@@ -105,7 +105,7 @@
                 map.invalidateSize({ pan: false });
             });
 
-            
+            // Initalize datasets
             Promise.all([
                 fetch('data/Neighbourhood4326.geojson'),
                 fetch('data/Mcspace4326.geojson'),
@@ -127,7 +127,7 @@
                 console.log(mcspaceData);
                 console.log(spacesData);
                 
-                BoundaryData = neighbourhoodData;
+                let boundaryData = neighbourhoodData;
                 
                 renderBoundaryData(neighbourhoodData);
             })
@@ -135,6 +135,28 @@
                 console.error('Error loading GeoJSON data:', error);
             });
 
+            // Render Neighbourhood Boundaries
+            function renderBoundaryData(neighbourhoodData) {
+                const boundaryLayer = L.geoJSON(neighbourhoodData, {
+                    style: function(feature) {
+                        return {
+                            color: #,
+                            weight: ,
+                            opacity: 0.8,
+                            fillColor: #, 
+                            fillOpacity: 0.25
+                        }
+                    };
+                },
+                onEachFeature: function(feature, layer) {
+                    const neighbourhoodName = feature.properties.AREA_NAM;
+
+                    layer.bindPopup(neighbourhoodName);
+                }                               
+            });
+            // Add Boundary Layer to map
+            boundaryLayer.addto(map);
+            map.fitBounds(boundaryLayer.getBounds());
             
             function resetMap() {
                 map.setView([43.717864, -79.348984], 12);
