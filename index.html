@@ -95,7 +95,7 @@
         
         <script>
             // Display Map Tile
-            var map = L.map('map').setView([43.717864, -79.348984], 12);
+            var map = L.map('map').setView([43.717864, -79.348984], 10);
                 L.tileLayer('https://api.maptiler.com/maps/openstreetmap/256/{z}/{x}/{y}.jpg?key=pvAYR61jpF66DNdIbXKL', {
                 maxZoom: 18,
                 attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>',
@@ -180,7 +180,7 @@
             }
             
             function resetMap() {
-                map.setView([43.717864, -79.348984], 12);
+                map.setView([43.717864, -79.348984], 10);
                 if (neighbourhoodData) {
                     renderBoundaryData(neighbourhoodData);
                 }
