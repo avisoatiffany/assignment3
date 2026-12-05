@@ -23,20 +23,30 @@
         #mainpage {
             display: flex;
             width: 100%;
-            height: calc(100vh - 80px);
+            height: calc(100vh - 55px);
         }
         #map {
             flex: 1;
             height: 100%;
         }
-        
-        @media (max-width: 768px) {
-            #mainpage {
-                height: 100vh;
+
+        .uk-navbar-container {
+            height: 55px;
+            padding: 0 20px;
         }
-        @media (max-width: 480px) {
-            #mainpage { 
-                height: calc(100vh - 80px);
+        .uk.navbar {
+            height: 55px;
+        }
+        .uk-navbar-left h3 {
+            font-size: 20px;
+            margin: 0;
+            line-height: 1;
+        }
+        .uk-navbar-right {
+            margin-right: 20px;
+        }
+        .search-container {
+            margin-right: 10px;
         }
             
     </style>
