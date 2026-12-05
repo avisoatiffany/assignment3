@@ -123,10 +123,13 @@
                     spacesRes.json()
                 ]);
             
-            console.log(neighbourhoodData);
-            console.log(mcspaceData);
-            console.log(spacesData);
-
+                console.log(neighbourhoodData);
+                console.log(mcspaceData);
+                console.log(spacesData);
+                
+                BoundaryData = neighbourhoodData;
+                
+                renderBoundaryData(neighbourhoodData);
             })
             .catch(function(error) {
                 console.error('Error loading GeoJSON data:', error);
