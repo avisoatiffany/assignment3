@@ -107,6 +107,9 @@
             });
 
             // Initalize datasets and associated error codes
+            let neighbourhoodData = null;
+            let boundaryLayer= null; 
+            
             Promise.all([
                 fetch('data/Neighbourhood4326.geojson'),
                 fetch('data/Mcspace4326.geojson'),
@@ -118,7 +121,7 @@
                     throw new Error('One or more GeoJSON files failed to load.');
                 }
                 
-                const [neighbourhoodData, mcspaceData, spacesData] = await Promise.all([
+                const [neighData, mcspaceData, spacesData] = await Promise.all([
                     neighRes.json(),
                     mcspaceRes.json(),
                     spacesRes.json()
@@ -128,8 +131,6 @@
                 console.log(mcspaceData);
                 console.log(spacesData);
                 
-                //let boundaryData = neighbourhoodData;
-                
                 renderBoundaryData(neighbourhoodData);
             })
             .catch(function(error) {
@@ -138,8 +139,12 @@
 
             // Render Neighbourhood Boundaries
             function renderBoundaryData(neighbourhoodData) {
+
+                if (boundaryLayer) {
+                    map.removeLayer(boundaryLayer);
+                }
                 
-                const boundaryLayer = L.geoJSON(neighbourhoodData, {
+                boundaryLayer = L.geoJSON(neighbourhoodData, {
                     style: function(feature) {
                         return {
                             color: '#2F4F4F',
@@ -149,19 +154,34 @@
                             fillOpacity: 0.25
                         };
                     },
-                onEachFeature: function(feature, layer) {
-                    const neighbourhoodName = feature.properties.AREA_NAME;
-
-                    layer.bindPopup(neighbourhoodName);
+                    
+                    onEachFeature: function(feature, layer) {
+                        const neighbourhoodName = feature.properties.AREA_NAME;
+                        layer.bindPopup(neighbourhoodName);
+                        
+                        layer.on('click', function(e) {
+                            boundaryLayer.resetStyle();
+                            e.target.setStyle({
+                                fillOpacity: 0.50
+                            });
+                            map.fitBounds(e.target.getBounds(), {
+                                padding: [30, 30],
+                                maxZoom: 14
+                            });
+                    });
+                    
+                    }
                 }                               
             });
                 // Add Boundary Layer to map
                 boundaryLayer.addTo(map);
-                map.fitBounds(boundaryLayer.getBounds());
             }
             
             function resetMap() {
                 map.setView([43.717864, -79.348984], 12);
+                if (neighbourhoodData) {
+                    renderBoundaryData(neighbourhoodData);
+                }
             }
             
         </script>
