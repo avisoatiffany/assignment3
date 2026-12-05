@@ -98,6 +98,19 @@
                 attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>',
             }).addTo(map);
             map.invalidateSize();
+
+            window.addEventListener('resize', function() { //Recalculates the map dimensions when the browser window is resized
+                map.invalidateSize({ pan: false });
+            });
+
+            Promise.all([
+                fetch('data/Neighbourhood4326.geojson'),
+                fetch('data/Mcspace4326/geojson'),
+                fetch('data/spaces4326/geojson')
+            ])
+            .then(async function([]) {
+            
+            }
             
             function resetMap() {
                 map.setView([43.717864, -79.348984], 12);
