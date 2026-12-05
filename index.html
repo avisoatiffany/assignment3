@@ -116,28 +116,32 @@
                 fetch('data/spaces4326.geojson')
             ])
             .then(async function([neighRes, mcspaceRes, spacesRes]) {
-
+            
                 if (!neighRes.ok || !mcspaceRes.ok || !spacesRes.ok) {
                     throw new Error('One or more GeoJSON files failed to load.');
                 }
-                
+            
                 const [neighData, mcspaceData, spacesData] = await Promise.all([
                     neighRes.json(),
                     mcspaceRes.json(),
                     spacesRes.json()
                 ]);
             
+                // Store datasets globally
+                neighbourhoodData = neighData;
+            
                 console.log(neighbourhoodData);
                 console.log(mcspaceData);
                 console.log(spacesData);
-                
+            
+                // Render neighbourhood boundaries
                 renderBoundaryData(neighbourhoodData);
+            
             })
             .catch(function(error) {
                 console.error('Error loading GeoJSON data:', error);
             });
 
-            // Render Neighbourhood Boundaries
             function renderBoundaryData(neighbourhoodData) {
 
                 if (boundaryLayer) {
