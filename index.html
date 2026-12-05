@@ -72,7 +72,14 @@
                         </div>
                     </div>
                 </div>
-        
+                
+                <div class="uk-navbar-item">
+                    <button class="uk-button uk-button-default" onclick="resetMap()">
+                        <span uk-icon="refresh"></span>
+                        Reset
+                    </button>
+                    
+                </div>
             </div>
         </nav>
         
@@ -87,6 +94,11 @@
                 attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>',
             }).addTo(map);
             map.invalidateSize();
+            
+            function resetMap() {
+                map.setView([43.717864, -79.348984], 12);
+            }
+            
         </script>
 
     </body>
