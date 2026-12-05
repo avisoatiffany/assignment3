@@ -103,14 +103,26 @@
                 map.invalidateSize({ pan: false });
             });
 
+            
             Promise.all([
                 fetch('data/Neighbourhood4326.geojson'),
                 fetch('data/Mcspace4326/geojson'),
                 fetch('data/spaces4326/geojson')
             ])
-            .then(async function([]) {
-            
-            }
+            .then(async function([neighRes, mcspaceRes, spacesRes]) {
+                if (!neighRes.ok || !mcspaceRes || !spacesRes.ok) {
+                    throw new Error('One or more GeoJSON files failed to load.');
+                }
+                const [neighbourhoodData, mcspaceData, spacesData] = await Promise.all([
+                    neighRes.json(),
+                    mcspaceRes.json(),
+                    spacesRes.json()
+                ])
+            });
+            .catch(function(error) {
+                console.error('Error loading GeoJSON data:', error);
+            });
+
             
             function resetMap() {
                 map.setView([43.717864, -79.348984], 12);
