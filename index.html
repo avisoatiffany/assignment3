@@ -16,7 +16,6 @@
         
     <style>
         html, body {
-            width: 100%;
             height: 100%;
             margin: 0;
             padding: 0;
@@ -72,7 +71,12 @@
                         <div class="uk-margin">
                             <form class="uk-search uk-search-default">
                                 <span uk-search-icon></span>
-                                <input class="uk-search-input" type="search" placeholder="Search" aria-label="Search">
+                                <input 
+                                    class="uk-search-input" 
+                                    type="search" 
+                                    placeholder="Search by Neighbourhood" 
+                                    id="search"
+                                    aria-label="Search">
                             </form>
                         </div>
                     </div>
@@ -108,7 +112,7 @@
             // Initalize datasets and associated error codes
             let neighbourhoodData = null;
             let boundaryLayer= null; 
-            
+            // Load GeoJSON datasets
             Promise.all([
                 fetch('data/Neighbourhood4326.geojson'),
                 fetch('data/Mcspace4326.geojson'),
@@ -140,13 +144,11 @@
             .catch(function(error) {
                 console.error('Error loading GeoJSON data:', error);
             });
-
+            // Render Neighboourhood Boundaries
             function renderBoundaryData(neighbourhoodData) {
-
                 if (boundaryLayer) {
                     map.removeLayer(boundaryLayer);
                 }
-                
                 boundaryLayer = L.geoJSON(neighbourhoodData, {
                     style: function(feature) {
                         return {
@@ -157,11 +159,9 @@
                             fillOpacity: 0.25
                         };
                     },
-                    
                     onEachFeature: function(feature, layer) {
                         const neighbourhoodName = feature.properties.AREA_NAME;
                         layer.bindPopup(neighbourhoodName);
-                        
                         layer.on('click', function(e) {
                             boundaryLayer.resetStyle();
                             e.target.setStyle({
@@ -174,8 +174,26 @@
                         });
                     }
                 });
-                // Add Boundary Layer to map
+                // Add Boundary Layer to Map
                 boundaryLayer.addTo(map);
+            }
+            // Filter by Neighbourhood Boundaries
+            function filterNeighbourhoods(keyword) {
+                if (!neighbourhoodData) return;
+
+                const filteredData = neighourhoodData.features.filter(function(feature) {
+                    const neighbourhoodName = String(
+                        feature.properties.AREA_NAME || ''
+                        ).toLowerCase();
+                    return neigbourhoodName.includes(keyword);
+                });
+
+                // Create fildered FeatureCollection
+                const filteredBoundaries = {
+                    type: "FeatureCollection",
+                    features: filteredData
+                };
+                renderBoundaryData(filteredBoundaries);
             }
             
             function resetMap() {
