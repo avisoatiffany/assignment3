@@ -74,6 +74,7 @@
                                 <input 
                                     class="uk-search-input" 
                                     type="search" 
+                                    id="search"
                                     placeholder="Search by Neighbourhood" 
                                     aria-label="Search">
                             </form>
@@ -178,21 +179,31 @@
             }
 
             // Filter by Neighbourhood Boundaries
-            function filterNeighbourhoods(keyword) {
+           function filterNeighbourhoods(keyword) {
                 if (!neighbourhoodData) return;
-
-                const filteredData = neighourhoodData.features.filter(function(feature) {
+                const filteredData = neighbourhoodData.features.filter(function(feature) {
                     const neighbourhoodName = String(
                         feature.properties.AREA_NAME || ''
-                        ).toLowerCase();
-                    return neighbourhoodName.includes(keyword);
-                });
+                    ).toLowerCase();
 
-                // Create filtered FeatureCollection
+                    return neighbourhoodName.includes(keyword);
+            });
+
                 const filteredBoundaries = {
                     type: "FeatureCollection",
                     features: filteredData
                 };
+            
+                renderBoundaryData(filteredBoundaries);
+            
+                // Zoom to the matching neighbourhood
+                if (filteredData.length === 1) {
+                    map.fitBounds(boundaryLayer.getBounds(), {
+                        padding: [30, 30],
+                        maxZoom: 14
+                    });
+                }
+            }
                 renderBoundaryData(filteredBoundaries);
             }
             // Event Listener: Search Input
@@ -215,7 +226,6 @@
                     renderBoundaryData(neighbourhoodData);
                 }
             }
-            
         </script>
 
     </body>
