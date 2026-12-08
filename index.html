@@ -177,6 +177,7 @@
                 // Add Boundary Layer to Map
                 boundaryLayer.addTo(map);
             }
+
             // Filter by Neighbourhood Boundaries
             function filterNeighbourhoods(keyword) {
                 if (!neighbourhoodData) return;
@@ -195,6 +196,13 @@
                 };
                 renderBoundaryData(filteredBoundaries);
             }
+            // Event Listener: Search Input
+
+            const searchInput = document.getElementById('search');
+            searchInput.addEventListener('input', function(e) {
+                const keyword = e.target.value.toLowerCase().trim();
+                filterNeighbourhoods(keywoords);
+            });
             
             function resetMap() {
                 map.setView([43.717864, -79.348984], 11);
