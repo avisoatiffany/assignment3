@@ -111,7 +111,9 @@
 
             // Initalize datasets and associated error codes
             let neighbourhoodData = null;
-            let boundaryLayer= null; 
+            let boundaryLayer = null; 
+            let musicData = null; 
+            let musicLayerGroup
             // Load GeoJSON datasets
             Promise.all([
                 fetch('data/Neighbourhood4326.geojson'),
@@ -132,18 +134,22 @@
             
                 // Store datasets globally
                 neighbourhoodData = neighData;
+                musicData = mcspaceData; 
             
                 console.log(neighbourhoodData);
-                console.log(mcspaceData);
+                console.log(musicData);
                 console.log(spacesData);
             
                 // Render neighbourhood boundaries
                 renderBoundaryData(neighbourhoodData);
-            
+                renderMusicData(musicData);
+        
             })
             .catch(function(error) {
                 console.error('Error loading GeoJSON data:', error);
             });
+
+            
             // Render Neighboourhood Boundaries
             function renderBoundaryData(neighbourhoodData) {
                 if (boundaryLayer) {
@@ -177,7 +183,6 @@
                 // Add Boundary Layer to Map
                 boundaryLayer.addTo(map);
             }
-
             // Filter by Neighbourhood Boundaries
            function filterNeighbourhoods(keyword) {
                 if (!neighbourhoodData) return;
@@ -189,14 +194,11 @@
             
                     return neighbourhoodName.includes(keyword);
                 });
-            
                 const filteredBoundaries = {
                     type: "FeatureCollection",
                     features: filteredData
                 };
-            
                 renderBoundaryData(filteredBoundaries);
-            
                 if (filteredData.length === 1 && boundaryLayer && boundaryLayer.getBounds().isValid()) {
                     map.fitBounds(boundaryLayer.getBounds(), {
                         padding: [30, 30],
@@ -204,14 +206,12 @@
                     });
                 }
             }
-            
-            // Event Listener: Search Input
+            // Event Listener for Neighbourhood Layer: Search Input
             const searchInput = document.getElementById('search');
             searchInput.addEventListener('input', function(e) {
                 const keyword = e.target.value.toLowerCase().trim();
                 filterNeighbourhoods(keyword);
             });
-            
             document.getElementById('searchForm').addEventListener('submit', function(e) {
                 e.preventDefault();
             });
@@ -225,6 +225,28 @@
                     renderBoundaryData(neighbourhoodData);
                 }
             }
+
+
+
+            // Render Music Layer
+            function renderMusicData(data) {
+                music.LayerGroup.clearLayers();
+                if (!data || !data.features) return;
+
+                L.geoJSON(data, {
+                    pointToLayer: function(feature, latlng) {
+                        return L.circleMarker(latlng, {
+                            radius: 4, 
+                            color: '#1E87F0',
+                            weight: 1.5, 
+                            fillColor: '#1E87F0',
+                            fillOpacity: 0.75
+                        });
+                    },
+                }
+            }
+                
+            
         </script>
 
     </body>
@@ -242,7 +264,7 @@
 <!-- Neighbourhood: AREA_ID || AREA_ATTR_ID || PARENT_AREA_ID || AREA_SHORT_CODE || AREA_LONG_CODE || AREA_NAME  || geometry 
      SPACES: title || address ||	clients ||	industry||	services	|| description	|| url	||geometry
      music spaces: CATEGORY	 || NAME||	WEBSITE||	WARD||	ADDRESS	||PHONE||	geometry
-<!-- Turf.js for tag() and then JS for filter and then Leaflet for markers, icons, popups and spiderify and UIkit for sidebar and responsive layout-->
+<!-- Turf.js for tag() and then JS for filter and then Leaflet for markers, icons, popups and spiderify and UIkit for sidebar and responsive layout -->
 
 
 
