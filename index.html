@@ -186,10 +186,10 @@
                     const neighbourhoodName = String(
                         feature.properties.AREA_NAME || ''
                         ).toLowerCase();
-                    return neigbourhoodName.includes(keyword);
+                    return neighbourhoodName.includes(keyword);
                 });
 
-                // Create fildered FeatureCollection
+                // Create filtered FeatureCollection
                 const filteredBoundaries = {
                     type: "FeatureCollection",
                     features: filteredData
