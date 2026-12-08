@@ -31,7 +31,7 @@
             height: 100%;
         }
         .uk-navbar-container {
-            height: 55px;
+            height: 60px;
             padding: 0 20px;
         }
         .uk-navbar {
@@ -181,14 +181,15 @@
             // Filter by Neighbourhood Boundaries
            function filterNeighbourhoods(keyword) {
                 if (!neighbourhoodData) return;
+            
                 const filteredData = neighbourhoodData.features.filter(function(feature) {
                     const neighbourhoodName = String(
                         feature.properties.AREA_NAME || ''
                     ).toLowerCase();
-
+            
                     return neighbourhoodName.includes(keyword);
-            });
-
+                });
+            
                 const filteredBoundaries = {
                     type: "FeatureCollection",
                     features: filteredData
@@ -196,8 +197,7 @@
             
                 renderBoundaryData(filteredBoundaries);
             
-                // Zoom to the matching neighbourhood
-                if (filteredData.length === 1) {
+                if (filteredData.length === 1 && boundaryLayer && boundaryLayer.getBounds().isValid()) {
                     map.fitBounds(boundaryLayer.getBounds(), {
                         padding: [30, 30],
                         maxZoom: 14
