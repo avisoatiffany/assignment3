@@ -69,13 +69,12 @@
                 <div class="uk-navbar-right">
                     <div class="search-container">
                         <div class="uk-margin">
-                            <form class="uk-search uk-search-default">
+                            <form class="uk-search uk-search-default" id="searchForm">
                                 <span uk-search-icon></span>
                                 <input 
                                     class="uk-search-input" 
                                     type="search" 
                                     placeholder="Search by Neighbourhood" 
-                                    id="search"
                                     aria-label="Search">
                             </form>
                         </div>
@@ -209,6 +208,9 @@
             // Rset Map View
             function resetMap() {
                 map.setView([43.717864, -79.348984], 11);
+               
+                document.getElementById('search').value = '';
+                
                 if (neighbourhoodData) {
                     renderBoundaryData(neighbourhoodData);
                 }
