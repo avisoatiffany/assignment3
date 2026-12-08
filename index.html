@@ -180,7 +180,7 @@
                         });
                     }
                 });
-                // Add Boundary Layer to Map
+                // Add Neighbourhood Boundary Layer to Map
                 boundaryLayer.addTo(map);
             }
             // Filter by Neighbourhood Boundaries
@@ -215,7 +215,12 @@
             document.getElementById('searchForm').addEventListener('submit', function(e) {
                 e.preventDefault();
             });
-            // Rset Map View
+
+
+            
+            // Render Music Layer
+      
+            // Reset Map View
             function resetMap() {
                 map.setView([43.717864, -79.348984], 11);
                
@@ -226,25 +231,6 @@
                 }
             }
 
-
-
-            // Render Music Layer
-            function renderMusicData(data) {
-                music.LayerGroup.clearLayers();
-                if (!data || !data.features) return;
-
-                L.geoJSON(data, {
-                    pointToLayer: function(feature, latlng) {
-                        return L.circleMarker(latlng, {
-                            radius: 4, 
-                            color: '#1E87F0',
-                            weight: 1.5, 
-                            fillColor: '#1E87F0',
-                            fillOpacity: 0.75
-                        });
-                    },
-                }
-            }
                 
             
         </script>
