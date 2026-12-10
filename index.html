@@ -137,6 +137,12 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
             const musicLayerGroup = L.layerGroup().addTo(map);
             const spacesLayerGroup = L.layerGroup().addTo(map);
 
+            async function loadGeoJSON(url) {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Failed to load url');
+                return res.json();
+            }
+
             // Load GeoJSON datasets
             Promise.all([
                 fetch('data/Neighbourhood4326.geojson'),
@@ -155,10 +161,10 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
              // Render Music and Spaces Layer
                     function renderPoints(data, group, iconName, nameField) {
                         L.geoJSON(turf.flatten(data), {
-                            pointToLater: (feature, latlng) => L.marker(latlng, {
+                            pointToLayer: (feature, latlng) => L.marker(latlng, {
                                 icon: L.divIcon({
                                     className: 'point-marker-icon',
-                                    html: '<span uk-icon="icon: location"></span>',
+                                    html: '<span uk-icon="icon: ${iconName}}"></span>',
                                     iconSize: [34, 34],
                                     iconAnchor: [17, 17]
                             })
