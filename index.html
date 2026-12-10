@@ -24,7 +24,7 @@
         #mainpage {
             display: flex;
             width: 100%;
-            height: calc(100vh - 55px);
+            height: calc(100vh - 60px);
         }
         #map {
             flex: 1;
@@ -45,7 +45,7 @@
             line-height: 1;
         } 
         .uk-navbar-toggle {
-            min-height: 55px;
+            min-height: 60px;
         }
         .reset-container {
             margin-left: 25px; 
@@ -57,7 +57,28 @@
     
     <title>Wander Places</title>
     </head>
-  
+
+<!--
+TODO:
+- Add nearby spaces with Turf.js
+- Add Leaflet spiderfy
+- Connect the three datasets
+- Improve search and filtering
+- Add UI components, animations, icons and media queries
+- Find which points fall within each neighbourhood
+
+Data sources:
+https://open.toronto.ca/dataset/music-venues-spaces-studios-stores/
+https://open.toronto.ca/dataset/accelerators-incubators-coworking-spaces/
+
+Fields:
+Neighbourhood: AREA_ID, AREA_ATTR_ID, PARENT_AREA_ID, AREA_SHORT_CODE, AREA_LONG_CODE, AREA_NAME, geometry
+Spaces: title, address, clients, industry, services, description, url, geometry
+Music spaces: CATEGORY, NAME, WEBSITE, WARD, ADDRESS, PHONE, geometry
+
+Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit sidebar and responsive layout
+-->
+    
     <body>
         <nav class="uk-navbar-container">
             <div class="uk-navbar">
@@ -255,21 +276,6 @@
 
     </body>
 </html>
-<!-- add nearby spaces turf.js--> 
-<!--add leaflet spiderify-->
-<!--figure out how to connect the three datasets-->
-<!-- add functional search function and filtering-->
-<!--add more UI components like animations, -->
-<!-- add icons-->
-<!--know which points within each dataset fall within the neighbourhood area-->
-<!-- https://open.toronto.ca/dataset/music-venues-spaces-studios-stores/ -->
-<!-- https://open.toronto.ca/dataset/accelerators-incubators-coworking-spaces/ -->
-<!-- media query --> 
-<!-- Neighbourhood: AREA_ID || AREA_ATTR_ID || PARENT_AREA_ID || AREA_SHORT_CODE || AREA_LONG_CODE || AREA_NAME  || geometry 
-     SPACES: title || address ||	clients ||	industry||	services	|| description	|| url	||geometry
-     music spaces: CATEGORY	 || NAME||	WEBSITE||	WARD||	ADDRESS	||PHONE||	geometry
-<!-- Turf.js for tag() and then JS for filter and then Leaflet for markers, icons, popups and spiderify and UIkit for sidebar and responsive layout -->
-
 
 
 
