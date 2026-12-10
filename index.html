@@ -76,8 +76,8 @@ Neighbourhood: AREA_ID, AREA_ATTR_ID, PARENT_AREA_ID, AREA_SHORT_CODE, AREA_LONG
 Spaces: title, address, clients, industry, services, description, url, geometry
 Music spaces: CATEGORY, NAME, WEBSITE, WARD, ADDRESS, PHONE, geometry
 
-Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit sidebar and responsive layout
--->
+Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit sidebar and responsive layout. Note that some markers are outside the TO boundary-->
+
     
     <body>
         <nav class="uk-navbar-container">
@@ -133,45 +133,41 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
             // Initalize datasets and associated error codes
             let neighbourhoodData = null;
             let boundaryLayer = null; 
-            
-            let musicData = null; 
-            let musicLayerGroup = L.layerGroup().addTo(map);
-            
+
+            const musicLayerGroup = L.layerGroup().addTo(map);
+            const spacesLayerGroup = L.layerGroup().addTo(map);
+
             // Load GeoJSON datasets
             Promise.all([
                 fetch('data/Neighbourhood4326.geojson'),
                 fetch('data/Mcspace4326.geojson'),
                 fetch('data/spaces4326.geojson')
             ])
-            .then(async function([neighRes, mcspaceRes, spacesRes]) {
-            
-                if (!neighRes.ok || !mcspaceRes.ok || !spacesRes.ok) {
-                    throw new Error('One or more GeoJSON files failed to load.');
-                }
-            
-                const [neighData, mcspaceData, spacesData] = await Promise.all([
-                    neighRes.json(),
-                    mcspaceRes.json(),
-                    spacesRes.json()
-                ]);
-            
-                // Store datasets globally
+            .then(async function([neighRes, mcspaceRes, spacesRes]) => {
                 neighbourhoodData = neighData;
-                musicData = mcspaceData; 
-            
-                console.log(neighbourhoodData);
-                console.log(musicData);
-                console.log(spacesData);
-            
-                // Render Layers
                 renderBoundaryData(neighbourhoodData);
-                renderMusicData(musicData);
-        
-            })
-            .catch(function(error) {
-                console.error('Error loading GeoJSON data:', error);
-            });
+                renderPoints(mcspaceData, musicLayerGroup, 'microphone', 'NAME');
+                renderPOints(spacesData, spacesLayerGroup, 'users', 'title');
+            }) 
+            .catch(error => console.error('Error loading GeoJSON data:', error));
 
+
+             // Render Music and Spaces Layer
+                    function renderPoints(data, group, iconName, nameField) {
+                        L.geoJSON(turf.flatten(data), {
+                            pointToLater: (feature, latlng) => L.marker(latlng, {
+                                icon: L.divIcon({
+                                    className: 'point-marker-icon',
+                                    html: '<span uk-icon="icon: location"></span>',
+                                    iconSize: [34, 34],
+                                    iconAnchor: [17, 17]
+                            })
+                        }),
+                        onEachFeature: (feature, layer) =>
+                            layer.bindPopup(feature.properties[nameField]
+                        }).addTo(group);
+                    }
+   
             
             // Render Neighboourhood Boundaries
             function renderBoundaryData(neighbourhoodData) {
@@ -239,26 +235,6 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                 e.preventDefault();
             });
 
-            
-            // Render Music Layer
-            function renderMusicData(musicData) {
-                musicLayerGroup.clearLayers();
-                if (!musicData || !musicData.features) return;
-                const musicMarkers = L.geoJSON(musicData, {
-                    pointToLayer: function(feature, latlng) {
-                        return L.marker(latlng, {
-                            icon: L.divIcon({
-                                className: 'music-marker-icon',
-                                html: '<span uk-icon="icon: microphone"></span>',
-                                iconSize: [34, 34],
-                                iconAnchor: [17, 17]
-                            })
-                        });
-                    },
-                });
-
-                musicLayerGroup.addLayer(musicMarkers);
-            }
             // Reset Map View
             function resetMap() {
                 map.setView([43.717864, -79.348984], 11);
