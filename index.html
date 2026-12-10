@@ -222,10 +222,10 @@
             // Render Music Layer
             function renderMusicData(musicData) {
                 musicLayerGroup.clearLayers();
-                if (!musicData || !music.Data.features) return;
+                if (!musicData || !musicData.features) return;
                 const musicMarkers = L.geoJSON(musicData, {
                     pointToLayer: function(feature, latlng) {
-                        return l.marker(latlng, {
+                        return L.marker(latlng, {
                             icon: L.divIcon({
                                 className: 'music-marker-icon',
                                 html: '<span uk-icon="icon: microphone"></span>',
@@ -236,7 +236,7 @@
                     },
                 });
 
-                musicLayerGrou.addLayer(musicMarkers);
+                musicLayerGroup.addLayer(musicMarkers);
             }
             // Reset Map View
             function resetMap() {
