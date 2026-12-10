@@ -55,7 +55,7 @@
         }
     </style>
     
-    <title>Map</title>
+    <title>Wander Places</title>
     </head>
   
     <body>
@@ -112,8 +112,10 @@
             // Initalize datasets and associated error codes
             let neighbourhoodData = null;
             let boundaryLayer = null; 
+            
             let musicData = null; 
-            let musicLayerGroup
+            let musicLayerGroup = L.layerGroup().addTo(map);
+            
             // Load GeoJSON datasets
             Promise.all([
                 fetch('data/Neighbourhood4326.geojson'),
@@ -140,7 +142,7 @@
                 console.log(musicData);
                 console.log(spacesData);
             
-                // Render neighbourhood boundaries
+                // Render Layers
                 renderBoundaryData(neighbourhoodData);
                 renderMusicData(musicData);
         
@@ -216,10 +218,26 @@
                 e.preventDefault();
             });
 
-
             
             // Render Music Layer
-      
+            function renderMusicData(musicData) {
+                musicLayerGroup.clearLayers();
+                if (!musicData || !music.Data.features) return;
+                const musicMarkers = L.geoJSON(musicData, {
+                    pointToLayer: function(feature, latlng) {
+                        return l.marker(latlng, {
+                            icon: L.divIcon({
+                                className: 'music-marker-icon',
+                                html: '<span uk-icon="icon: microphone"></span>',
+                                iconSize: [34, 34],
+                                iconAnchor: [17, 17]
+                            })
+                        });
+                    },
+                });
+
+                musicLayerGrou.addLayer(musicMarkers);
+            }
             // Reset Map View
             function resetMap() {
                 map.setView([43.717864, -79.348984], 11);
