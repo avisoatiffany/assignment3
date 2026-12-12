@@ -306,6 +306,8 @@
                             const zoom = Math.max(MARKER_ZOOM, Math.min(14, map.getBoundsZoom(bounds)));
 
                             map.setView(bounds.getCenter(), zoom);
+                        } else {
+                            layer.setStyle({opacity: 0, fillOpacity: 0});
                         }
                     }
                 });
@@ -457,7 +459,7 @@
                             weight: 2,
                             opacity: 0.8,
                             fillColor: '#778899',
-                            fillOpacity: 0
+                            fillOpacity: 0.25
                         };
                     },
                     onEachFeature: function(feature, layer) {
