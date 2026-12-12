@@ -187,6 +187,7 @@
             let neighbourhoodData = null;
             let boundaryLayer = null;
             let withinBounds = null;
+            let selectedNeighbourhood = null;
 
             // Counts show below this zoom level, markers at or above it
             const MARKER_ZOOM = 13;
@@ -215,7 +216,7 @@
                         title: `${neighbourhoodName}: ${count} location(s)`
                     })
                     .on('click', function() {
-                        focusNeighbourhood(neighbourhoodName);
+                        selectNeighbourhood(neighbourhoodName);
                     })
                     .addTo(countLayerGroup);
                 });
@@ -243,7 +244,8 @@
                 UIkit.offcanvas('#offcanvas-slide').show();
             }
 
-             // Render a scrollable list of the filtered venues within a neighbourhood
+
+            // Render a scrollable list of the filtered venues within a neighbourhood
             function renderSidebarList(neighbourhoodName) {
                 const container = document.getElementById('locationDetails');
                 if (!container || !withinBounds || !neighbourhoodData) return;
@@ -287,6 +289,7 @@
                 renderSidebarList(neighbourhoodName);
                 UIkit.offcanvas('#offcanvas-slide').show();
             }
+
             // Highlight a neighbourhood polygon by AREA_NAME and zoom to its bounds
             function focusNeighbourhood(neighbourhoodName) {
                 if (!boundaryLayer || !neighbourhoodName) return;
@@ -321,6 +324,10 @@
 
             function updateCategoryFilter() {
                 if (!withinBounds) return;
+
+                if (selectedNeighbourhood) {
+                    renderSidebarList(selectedNeighbourhood);
+                }
 
                 const selectedCategories = getSelectCategories();
 
@@ -428,6 +435,7 @@
 
                     onEachFeature: (feature, layer) => {
                         layer.on('click', function() {
+                            selectedNeighbourhood = null;
                             renderSidebarDetails(feature);
                             const neighbourhoodName = feature.properties?.NEIGHBOURHOOD;
                             focusNeighbourhood(neighbourhoodName);
@@ -456,7 +464,7 @@
                         const neighbourhoodName = feature.properties.AREA_NAME;
                         layer.bindPopup(neighbourhoodName);
                         layer.on('click', function() {
-                            focusNeighbourhood(neighbourhoodName);
+                            selectNeighbourhood(neighbourhoodName);
                         });
                     }
                 });
@@ -541,6 +549,7 @@
 
             // Reset map view
             function resetMap() {
+                selectedNeighbourhood = null;
                 map.closePopup();
                 map.setView([43.717864, -79.348984], 11);
 
