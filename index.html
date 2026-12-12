@@ -107,7 +107,7 @@
 
                     <!--filters-->
                     <div class="uk-margin">
-                        <span class="uk-form-label uk-display-block uk-margin-small-bottom">Category</span>
+                        <span class="uk-form-label uk-display-block uk-margin-small-bottom">Categories</span>
                         <div id="categoryBox" class="uk-form-controls">
                             <label class="uk-display-block uk-margin-small-bottom">
                                 <input class="uk-checkbox" type="checkbox" value="Alternative Spaces" checked onchange="updateCategoryFilter()">
@@ -249,6 +249,11 @@
                 });
             }
 
+            // make UIkit categories functional using JS 
+            function getSelectCategories() {
+                const checkedBoxes = document.querySelectorALL('#categoryBox' input[type="checkbox"]:checked');
+                return Array.from() //CONTINUE HERE
+            }
 
             // Load GeoJSON datasets
             Promise.all([
