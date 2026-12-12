@@ -169,7 +169,12 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                 
                 renderBoundaryData(neighbourhoodData);
                 
-                renderPoints(mcspaceData, musicLayerGroup, 'microphone', 'NAME');
+                const linkedPoints = linkPointsbyArea(
+                    mcspaceData,
+                    neighbourhoodData
+                    );
+
+                renderPoints(linkedPoints, musicLayerGroup, 'microphone', 'NAME');
             })
             .catch(error => console.error('Error loading GeoJSON data:', error));
 
@@ -255,7 +260,25 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
             });
             document.getElementById('searchForm').addEventListener('submit', function(e) {
                 e.preventDefault();
-            });
+            }); 
+            // turf.js
+            function linkPointsbyArea(musicLayerGroup, neighbourhoodData) {
+                const points = turf.flatten(musicLayerGroup).features;
+                points.forEach(function(point) {
+                    point.properties.NEIGHBOURHOOD = null;
+                    neighbourhoodData.features.forEach(function(neighbourhood) {
+                        if (turf.booleanPointInPolygon(point, neighbourhood)) {
+                            point.properties.NEIGHBOURHOOD =
+                                neighbourhood.properties.AREA_NAME;
+                        }
+                    });
+                });
+
+                return {
+                    type: "FeatureCollection",
+                    features: points
+                };
+            }
 
             // Reset Map View
             function resetMap() {
