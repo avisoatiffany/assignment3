@@ -7,7 +7,6 @@
         <!-- Leaflet -->
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-        <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
         <!-- UIkit -->
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.25.31/dist/css/uikit.min.css" />
         <script src="https://cdn.jsdelivr.net/npm/uikit@3.25.31/dist/js/uikit.min.js"></script>
@@ -47,6 +46,17 @@
                 bottom: 75px;
                 right: 20px;
                 z-index: 1000;
+            }
+
+            .count-label {
+                background: #2F4F4F;
+                color: #fff;
+                border: 2px solid #fff;
+                border-radius: 50%;
+                font-weight: 600;
+                line-height: 22px;
+                text-align: center;
+                box-sizing: border-box;
             }
         </style>
 
@@ -177,146 +187,38 @@
             let neighbourhoodData = null;
             let boundaryLayer = null;
             let withinBounds = null;
-            let venueMarkers = [];
-            let spiderfiedMarkers = [];
-            let spiderfyLines = [];
 
-            const musicLayerGroup = L.markerClusterGroup({
-                spiderfyOnMaxZoom: true,
-                zoomToBoundsOnClick: true,
-                showCoverageOnHover: false,
-                maxClusterRadius: 50,
-                animate: true
-            }).addTo(map);
+            // Counts show below this zoom level, markers at or above it
+            const MARKER_ZOOM = 13;
 
-            // Leaflet spiderfy 
-            function spiderfyVisibleClusters() {
-                const clusters = new Set();
+            const musicLayerGroup = L.layerGroup().addTo(map);
+            const countLayerGroup = L.layerGroup().addTo(map);
 
-                musicLayerGroup.eachLayer(function(marker) {
-                    const visibleParent = musicLayerGroup.getVisibleParent(marker);
+            // Show the number of locations in each neighbourhood using Turf.js
+            function renderCounts(data) {
+                if (!boundaryLayer) return;
 
-                    if (
-                        visibleParent &&
-                        visibleParent !== marker &&
-                        typeof visibleParent.spiderfy === 'function'
-                    ) {
-                        clusters.add(visibleParent);
-                    }
+                boundaryLayer.eachLayer(function(layer) {
+                    const neighbourhood = layer.feature;
+                    const count = turf.pointsWithinPolygon(data, neighbourhood).features.length;
+                    if (count === 0) return;
+
+                    const [lng, lat] = turf.pointOnFeature(neighbourhood).geometry.coordinates;
+                    const neighbourhoodName = neighbourhood.properties.AREA_NAME;
+
+                    L.marker([lat, lng], {
+                        icon: L.divIcon({
+                            className: 'count-label',
+                            html: String(count),
+                            iconSize: [26, 26]
+                        }),
+                        title: `${neighbourhoodName}: ${count} location(s)`
+                    })
+                    .on('click', function() {
+                        focusNeighbourhood(neighbourhoodName);
+                    })
+                    .addTo(countLayerGroup);
                 });
-                clusters.forEach(function(cluster) {
-                    cluster.spiderfy();
-                });
-            }
-
-            // Restore markers to their original positions after neighbourhood spiderfying
-            function restoreNeighbourhoodMarkers() {
-                spiderfiedMarkers.forEach(function(marker) {
-                    map.removeLayer(marker);
-                    marker.setLatLng(marker._originalLatLng);
-                    musicLayerGroup.addLayer(marker);
-                });
-
-                spiderfyLines.forEach(function(line) {
-                    map.removeLayer(line);
-                });
-
-                spiderfiedMarkers = [];
-                spiderfyLines = [];
-            }
-
-            // Spiderfy every visible venue marker assigned to the selected neighbourhood
-            function spiderfyNeighbourhood(neighbourhoodName) {
-                restoreNeighbourhoodMarkers();
-
-                const selectedMarkers = venueMarkers.filter(function(marker) {
-                    return marker._neighbourhoodName === neighbourhoodName &&
-                        musicLayerGroup.hasLayer(marker);
-                });
-
-                if (selectedMarkers.length < 2) return;
-
-                const selectedBoundary = boundaryLayer && boundaryLayer.getLayers().find(function(layer) {
-                    return layer.feature &&
-                        layer.feature.properties &&
-                        layer.feature.properties.AREA_NAME === neighbourhoodName;
-                });
-
-                if (!selectedBoundary || !selectedBoundary.getBounds().isValid()) return;
-
-                const center = selectedBoundary.getBounds().getCenter();
-                const centerPoint = map.latLngToLayerPoint(center);
-                const markerCount = selectedMarkers.length;
-                const radius = Math.max(45, Math.min(110, 25 + markerCount * 3));
-
-                selectedMarkers.forEach(function(marker, index) {
-                    const angle = (2 * Math.PI * index) / markerCount;
-                    const targetPoint = L.point(
-                        centerPoint.x + Math.cos(angle) * radius,
-                        centerPoint.y + Math.sin(angle) * radius
-                    );
-                    const targetLatLng = map.layerPointToLatLng(targetPoint);
-
-                    marker._originalLatLng = marker.getLatLng();
-                    musicLayerGroup.removeLayer(marker);
-                    marker.setLatLng(targetLatLng);
-                    marker.addTo(map);
-
-                    const line = L.polyline(
-                        [marker._originalLatLng, targetLatLng],
-                        {
-                            color: '#555',
-                            weight: 1,
-                            opacity: 0.65,
-                            interactive: false
-                        }
-                    ).addTo(map);
-
-                    spiderfiedMarkers.push(marker);
-                    spiderfyLines.push(line);
-                });
-            }
-
-            // Clicking a cluster zooms to its bounds, then spiderfies remaining visible clusters.
-            musicLayerGroup.on('clusterclick', function(e) {
-                const clickedCluster = e.layer;
-
-                if (map.getZoom() >= map.getMaxZoom()) {
-                    clickedCluster.spiderfy();
-                    return;
-                }
-
-                map.once('moveend', spiderfyVisibleClusters);
-
-                clickedCluster.zoomToBounds({
-                    padding: [30, 30]
-                });
-            });
-
-            // Limit visible icons until zooming in
-            function limitPointsByZoom(data, zoom) {
-                if (!data || !Array.isArray(data.features)) {
-                    return { type: "FeatureCollection", features: [] };
-                }
-
-                if (zoom >= 13) {
-                    return data;
-                }
-
-                const seenAreas = new Set();
-                const limitedFeatures = data.features.filter(function(feature) {
-                    const area = feature.properties && feature.properties.NEIGHBOURHOOD;
-                    if (area && !seenAreas.has(area)) {
-                        seenAreas.add(area);
-                        return true;
-                    }
-                    return false;
-                });
-
-                return {
-                    type: "FeatureCollection",
-                    features: limitedFeatures
-                };
             }
 
 
@@ -346,7 +248,6 @@
             function focusNeighbourhood(neighbourhoodName) {
                 if (!boundaryLayer || !neighbourhoodName) return;
 
-                restoreNeighbourhoodMarkers();
                 boundaryLayer.resetStyle();
 
                 boundaryLayer.eachLayer(function(layer) {
@@ -356,15 +257,9 @@
                         });
                         if (layer.getBounds && layer.getBounds().isValid()) {
                             const bounds = layer.getBounds();
+                            const zoom = Math.max(MARKER_ZOOM, Math.min(14, map.getBoundsZoom(bounds)));
 
-                            map.once('moveend', function() {
-                                spiderfyNeighbourhood(neighbourhoodName);
-                            });
-
-                            map.fitBounds(bounds, {
-                                padding: [30, 30],
-                                maxZoom: 14
-                            });
+                            map.setView(bounds.getCenter(), zoom);
                         }
                     }
                 });
@@ -384,8 +279,6 @@
             function updateCategoryFilter() {
                 if (!withinBounds) return;
 
-                restoreNeighbourhoodMarkers();
-
                 const selectedCategories = getSelectCategories();
 
                 const filteredFeatures = withinBounds.features.filter(function(feature) {
@@ -397,12 +290,19 @@
                     features: filteredFeatures
                 };
 
-                renderPoints (
-                    limitPointsByZoom(filteredCollection, map.getZoom()),
-                    musicLayerGroup,
-                    'microphone',
-                    'NAME'
-                );
+                musicLayerGroup.clearLayers();
+                countLayerGroup.clearLayers();
+
+                if (map.getZoom() < MARKER_ZOOM) {
+                    renderCounts(filteredCollection);
+                } else {
+                    renderPoints (
+                        filteredCollection,
+                        musicLayerGroup,
+                        'microphone',
+                        'NAME'
+                    );
+                }
 
             }
 
@@ -450,7 +350,7 @@
                     features: assignedPoints
                 };
                 // Render music spaces
-                renderPoints(limitPointsByZoom(withinBounds, map.getZoom()), musicLayerGroup, 'microphone', 'NAME');
+                updateCategoryFilter();
             })
             .catch(error => console.error('Error loading GeoJSON data:', error));
 
@@ -462,10 +362,6 @@
 
             // Render music layer using Turf.js and UIkit icons
             function renderPoints(data, group, iconName, nameField) {
-                restoreNeighbourhoodMarkers();
-                group.clearLayers();
-                venueMarkers = [];
-
                 L.geoJSON(data, {
                     pointToLayer: (feature, latlng) => {
                         const marker = L.marker(latlng, {
@@ -477,9 +373,6 @@
                             })
                         });
 
-                        marker._neighbourhoodName = feature.properties && feature.properties.NEIGHBOURHOOD;
-                        marker._originalLatLng = latlng;
-
                         marker.on('add', function() {
                             const iconEl = marker.getElement()?.querySelector('[uk-icon]');
                             if (iconEl) {
@@ -487,7 +380,6 @@
                             }
                         });
 
-                        venueMarkers.push(marker);
                         return marker;
                     },
 
@@ -527,6 +419,9 @@
                 });
 
                 boundaryLayer.addTo(map);
+
+                // Keep counts in step with the boundaries shown
+                updateCategoryFilter();
             }
 
             // Filter by neighbourhood boundaries
@@ -603,7 +498,6 @@
 
             // Reset map view
             function resetMap() {
-                restoreNeighbourhoodMarkers();
                 map.closePopup();
                 map.setView([43.717864, -79.348984], 11);
 
@@ -617,10 +511,6 @@
 
                 if (neighbourhoodData) {
                     renderBoundaryData(neighbourhoodData);
-                }
-
-                if (withinBounds) {
-                    renderPoints(limitPointsByZoom(withinBounds, map.getZoom()), musicLayerGroup, 'microphone', 'NAME');
                 }
             }
 
