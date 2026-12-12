@@ -177,9 +177,31 @@
             let boundaryLayer = null;
             let withinBounds = null;
 
-            const musicLayerGroup = L.layerGroup().addTo(map);
+            const musicLayerGroup = L.markerClusterGroup({
+                spiderfyOnMaxZoom: true,
+                zoomToBoundsOnClick: true,
+                showCoverageOnHover: false,
+                maxClusterRadius: 50,
+                animate: true
+            }).addTo(map);
 
+            // Leaflet spiderfy 
+            musicLayerGroup.on('clusterclick', function(e) {
+                const clickedCluster = e.layer;
+                const childMarkers = clickedCluster.getAllChildMarkers();
 
+                clickedCluster.zoomToBounds({
+                    padding: [30,30]
+                }};
+            
+                map.on('zoomend', function() {
+                    const visibleParent = musicLayerGroup.getVisibleParent(marker);
+                    if (visibleParent = instantof L.MarkerCluster) {
+                        visible.Parent.spiderfy();
+                    }
+                });
+            });
+        
             // Limit visible icons until zooming in
             function limitPointsByZoom(data, zoom) {
                 if (!data || !Array.isArray(data.features)) {
