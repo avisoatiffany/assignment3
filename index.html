@@ -52,7 +52,15 @@
         <title>Toronto Music Scene</title>
     </head>
 
-    <body>
+    <!-- Data sources:
+    https://open.toronto.ca/dataset/music-venues-spaces-studios-stores/
+    https://open.toronto.ca/dataset/accelerators-incubators-coworking-spaces/
+    
+    Fields:
+    Neighbourhood: AREA_ID, AREA_ATTR_ID, PARENT_AREA_ID, AREA_SHORT_CODE, AREA_LONG_CODE, AREA_NAME, geometry
+    Music spaces: CATEGORY, NAME, WEBSITE, WARD, ADDRESS, PHONE, geometry -->
+    
+        <body>
         <div id="mainpage">
             <!-- sidebar toggle -->
             <button id="sidebar-toggle"
@@ -103,6 +111,9 @@
                             Reset Map
                         </button>
                     </div>
+
+                    <!-- location details -->
+                    <div id="locationDetails"></div>
                 </div>
             </div>
 
@@ -129,6 +140,55 @@
             let withinBounds = null;
 
             const musicLayerGroup = L.layerGroup().addTo(map);
+
+
+            // Limit visible icons until zooming in
+            function limitPointsByZoom(data, zoom) {
+                if (!data || !Array.isArray(data.features)) {
+                    return { type: "FeatureCollection", features: [] };
+                }
+
+                if (zoom >= 13) {
+                    return data;
+                }
+
+                const seenAreas = new Set();
+                const limitedFeatures = data.features.filter(function(feature) {
+                    const area = feature.properties && feature.properties.NEIGHBOURHOOD;
+                    if (area && !seenAreas.has(area)) {
+                        seenAreas.add(area);
+                        return true;
+                    }
+                    return false;
+                });
+
+                return {
+                    type: "FeatureCollection",
+                    features: limitedFeatures
+                };
+            }
+
+
+            // Render NAME, WEBSITE, and ADDRESS inside the sidebar
+            function renderSidebarDetails(feature) {
+                const container = document.getElementById('locationDetails');
+                if (!container || !feature || !feature.properties) return;
+
+                const props = feature.properties;
+                const name = props.NAME || 'Unnamed Location';
+                const address = props.ADDRESS || 'N/A';
+                const website = props.WEBSITE
+                    ? `<a href="${props.WEBSITE}" target="_blank" rel="noopener noreferrer">${props.WEBSITE}</a>`
+                    : 'N/A';
+
+                container.innerHTML = `
+                    <h4>${name}</h4>
+                    <p><strong>Address:</strong> ${address}</p>
+                    <p><strong>Website:</strong> ${website}</p>
+                `;
+
+                UIkit.offcanvas('#offcanvas-slide').show();
+            }
 
 
             // Highlight a neighbourhood polygon by AREA_NAME and zoom to its bounds
@@ -196,9 +256,15 @@
                     features: assignedPoints
                 };
                 // Render music spaces
-                renderPoints(withinBounds, musicLayerGroup, 'microphone', 'NAME');
+                renderPoints(limitPointsByZoom(withinBounds, map.getZoom()), musicLayerGroup, 'microphone', 'NAME');
             })
             .catch(error => console.error('Error loading GeoJSON data:', error));
+
+            map.on('zoomend', function() {
+                if (withinBounds) {
+                    renderPoints(limitPointsByZoom(withinBounds, map.getZoom()), musicLayerGroup, 'microphone', 'NAME');
+                }
+            });
 
             // Render Music and Spaces Layer Using Turf.js and UIkit icons
             function renderPoints(data, group, iconName, nameField) {
@@ -226,13 +292,8 @@
                     },
 
                     onEachFeature: (feature, layer) => {
-                        const label =
-                            feature.properties?.[nameField] ||
-                            'Unnamed Location';
-
-                        layer.bindPopup(label);
-
                         layer.on('click', function() {
+                            renderSidebarDetails(feature);
                             const neighbourhoodName = feature.properties?.NEIGHBOURHOOD;
                             focusNeighbourhood(neighbourhoodName);
                         });
@@ -349,13 +410,14 @@
                 map.setView([43.717864, -79.348984], 11);
 
                 document.getElementById('search').value = '';
+                document.getElementById('locationDetails').innerHTML = '';
 
                 if (neighbourhoodData) {
                     renderBoundaryData(neighbourhoodData);
                 }
 
                 if (withinBounds) {
-                    renderPoints(withinBounds, musicLayerGroup, 'microphone', 'NAME');
+                    renderPoints(limitPointsByZoom(withinBounds, map.getZoom()), musicLayerGroup, 'microphone', 'NAME');
                 }
             }
 
