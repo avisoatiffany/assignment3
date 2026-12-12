@@ -122,36 +122,36 @@
                 map.invalidateSize({ pan: false });
             });
 
-            
+
             // Initialize datasets and layer references
             let neighbourhoodData = null;
             let boundaryLayer = null;
-            let boundaryLayersByName = {};
+            let withinBounds = null;
 
             const musicLayerGroup = L.layerGroup().addTo(map);
 
-            
+
             // Highlight a neighbourhood polygon by AREA_NAME and zoom to its bounds
             function focusNeighbourhood(neighbourhoodName) {
                 if (!boundaryLayer || !neighbourhoodName) return;
 
-                const targetLayer = boundaryLayersByName[neighbourhoodName];
-                if (!targetLayer) return;
-
                 boundaryLayer.resetStyle();
-                targetLayer.setStyle({
-                    fillOpacity: 0.50
+                boundaryLayer.eachLayer(function(layer) {
+                    if (layer.feature && layer.feature.properties && layer.feature.properties.AREA_NAME === neighbourhoodName) {
+                        layer.setStyle({
+                            fillOpacity: 0.50
+                        });
+                        if (layer.getBounds && layer.getBounds().isValid()) {
+                            map.fitBounds(layer.getBounds(), {
+                                padding: [30, 30],
+                                maxZoom: 14
+                            });
+                        }
+                    }
                 });
-
-                if (targetLayer.getBounds && targetLayer.getBounds().isValid()) {
-                    map.fitBounds(targetLayer.getBounds(), {
-                        padding: [30, 30],
-                        maxZoom: 14
-                    });
-                }
             }
 
-            
+
             // Load GeoJSON datasets
             Promise.all([
                 fetch('data/Neighbourhood4326.geojson'),
@@ -191,7 +191,7 @@
                 console.log("Unassigned points:", unassignedPoints.length);
 
                 // Render only music spaces that fall inside a neighbourhood boundary
-                const withinBounds = {
+                withinBounds = {
                     type: "FeatureCollection",
                     features: assignedPoints
                 };
@@ -245,7 +245,6 @@
                 if (boundaryLayer) {
                     map.removeLayer(boundaryLayer);
                 }
-                boundaryLayersByName = {};
 
                 boundaryLayer = L.geoJSON(neighbourhoodData, {
                     style: function() {
@@ -259,10 +258,6 @@
                     },
                     onEachFeature: function(feature, layer) {
                         const neighbourhoodName = feature.properties.AREA_NAME;
-                        if (neighbourhoodName) {
-                            boundaryLayersByName[neighbourhoodName] = layer;
-                        }
-
                         layer.bindPopup(neighbourhoodName);
                         layer.on('click', function() {
                             focusNeighbourhood(neighbourhoodName);
@@ -357,6 +352,10 @@
 
                 if (neighbourhoodData) {
                     renderBoundaryData(neighbourhoodData);
+                }
+
+                if (withinBounds) {
+                    renderPoints(withinBounds, musicLayerGroup, 'microphone', 'NAME');
                 }
             }
 
