@@ -4,14 +4,14 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
         <meta name="author" content="Tiffany Ratsizafy">
-    
+        <!-- Leaflet --> 
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
+        <!-- UIkit -->
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.25.31/dist/css/uikit.min.css" />
         <script src="https://cdn.jsdelivr.net/npm/uikit@3.25.31/dist/js/uikit.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/uikit@3.25.31/dist/js/uikit-icons.min.js"></script>
-
+        <!-- Turf.js --> 
         <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
         
     <style>
@@ -41,13 +41,6 @@
             z-index: 1000;
         }
     
-            #mainpage > button {
-                position: absolute;
-                top: 20px;
-                left: 20px;
-                z-index: 1000;
-            }
-        
     </style>
     
     <title>Wander Places</title>
@@ -55,12 +48,11 @@
 
 <!--
 TODO:
-- Add nearby spaces with Turf.js
-- Add Leaflet spiderfy
-- Connect the three datasets
-- Improve search and filtering
-- Add UI components, animations, icons and media queries
-- Find which points fall within each neighbourhood
+- Connect music venues to neighbourhood boundaries using Turf.js
+- identify which music venues fall within each neighbourhood
+- improve search and filtering
+- Add leaflet spiderfy
+- improve UI components, animations, icons and media queries
 
 Data sources:
 https://open.toronto.ca/dataset/music-venues-spaces-studios-stores/
@@ -68,7 +60,6 @@ https://open.toronto.ca/dataset/accelerators-incubators-coworking-spaces/
 
 Fields:
 Neighbourhood: AREA_ID, AREA_ATTR_ID, PARENT_AREA_ID, AREA_SHORT_CODE, AREA_LONG_CODE, AREA_NAME, geometry
-Spaces: title, address, clients, industry, services, description, url, geometry
 Music spaces: CATEGORY, NAME, WEBSITE, WARD, ADDRESS, PHONE, geometry
 
 Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit sidebar and responsive layout. Note that some markers are outside the TO boundary-->
@@ -76,6 +67,7 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
     
     <body>
         <div id="mainpage">
+           <!-- sidebar toggle -->
             <button id="sidebar-toggle"
                     class="uk-button uk-button-default" 
                     type="button"
@@ -83,15 +75,17 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                 
                 <span uk-icon="icon: menu"></span> 
             </button> 
-
+            
+            <!-- sidebar container -->
             <div id="sidebar" uk-offcanvas="overlay: true; mode: slide"> 
+                
                 <div class="uk-offcanvas-bar">
                     <button class="uk-offcanvas-close"
                             type="button"
                             uk-close>
                     </button>
 
-                    <h3>Spaces for Creatives in Toronto</h3>
+                    <h3>Music Venues, Spaces, Studios, and Stores in Toronto</h3>
 
                     <div class="uk-margin">
                     <label class="uk-form-label" for="search">Search by Neighbourhood</label>
@@ -101,7 +95,7 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                         <input class="uk-search-input"
                                type="search"
                                id="search"
-                               placeholder="Search neighbourhoods..."
+                               placeholder="Type to search..."
                                aria-label="Search">
                     </form>
                 </div>
@@ -145,11 +139,6 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
 
             const musicLayerGroup = L.layerGroup().addTo(map);
 
-            async function loadGeoJSON(url) {
-                const res = await fetch(url);
-                if (!res.ok) throw new Error('Failed to load url');
-                return res.json();
-            }
 
             // Load GeoJSON datasets
             Promise.all([
@@ -157,7 +146,7 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                 fetch('data/Mcspace4326.geojson'),
             ])
             .then(async function([neighRes, mcspaceRes, spacesRes]) {
-                if (!neighRes.ok || !mcspaceRes.ok || !spacesRes.ok) {
+                if (!neighRes.ok || !mcspaceRes.ok) {
                     throw new Error('One or more GeoJSON files failed to load.');
                 }
             
@@ -167,7 +156,9 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                 ]);
             
                 neighbourhoodData = neighData;
+                
                 renderBoundaryData(neighbourhoodData);
+                
                 renderPoints(mcspaceData, musicLayerGroup, 'microphone', 'NAME');
             })
             .catch(error => console.error('Error loading GeoJSON data:', error));
