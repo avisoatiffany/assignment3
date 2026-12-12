@@ -21,38 +21,33 @@
             padding: 0;
             overflow: hidden;
         }
+        
         #mainpage {
-            display: flex;
             width: 100%;
-            height: calc(100vh - 60px);
+            height: 100vh;
+            position: relative;
         }
+        
         #map {
-            flex: 1;
+            width: 100%;
             height: 100%;
         }
-        .uk-navbar-container {
-            height: 60px;
-            padding: 0 20px;
+        
+        /* Sidebar Toggle Button */
+        #sidebar-toggle {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
         }
-        .uk-navbar {
-            height: 60px;
-            min-height: 60px;
-            align-items: center;
-        }
-        .uk-navbar-left h3 {
-            font-size: 20px;
-            margin: 0;
-            line-height: 1;
-        } 
-        .uk-navbar-toggle {
-            min-height: 60px;
-        }
-        .reset-container {
-            margin-left: 25px; 
-        }
-        .search-container {
-            padding-top: 20px;
-        }
+    
+            #mainpage > button {
+                position: absolute;
+                top: 20px;
+                left: 20px;
+                z-index: 1000;
+            }
+        
     </style>
     
     <title>Wander Places</title>
@@ -80,40 +75,54 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
 
     
     <body>
-        <nav class="uk-navbar-container">
-            <div class="uk-navbar">
-    
-                <div class="uk-navbar-left">
-                    <h3 class="uk-heading-small">Spaces for Creatives in Toronto </h3>
-                </div>
-        
-                <div class="uk-navbar-right">
-                    <div class="search-container">
-                        <div class="uk-margin">
-                            <form class="uk-search uk-search-default" id="searchForm">
-                                <span uk-search-icon></span>
-                                <input 
-                                    class="uk-search-input" 
-                                    type="search" 
-                                    id="search"
-                                    placeholder="Search by Neighbourhood" 
-                                    aria-label="Search">
-                            </form>
-                        </div>
-                    </div>
-                </div>
+        <div id="mainpage">
+            <button id="sidebar-toggle"
+                    class="uk-button uk-button-default" 
+                    type="button"
+                    uk-toggle="target: #sidebar">
                 
-                <div class="uk-navbar-item reset-container">
-                    <button class="uk-button uk-button-primary" onclick="resetMap()">
+                <span uk-icon="icon: menu"></span> 
+            </button> 
+
+            <div id="sidebar" uk-offcanvas="overlay: true; mode: slide"> 
+                <div class="uk-offcanvas-bar">
+                    <button class="uk-offcanvas-close"
+                            type="button"
+                            uk-close>
+                    </button>
+
+                    <h3>Spaces for Creatives in Toronto</h3>
+
+                    <div class="uk-margin">
+                    <label class="uk-form-label" for="search">Search by Neighbourhood</label>
+                    <form class="uk-search uk-search-default uk-width-1-1"
+                        id="searchForm">
+                        <span uk-search-icon></span>
+                        <input class="uk-search-input"
+                               type="search"
+                               id="search"
+                               placeholder="Search neighbourhoods..."
+                               aria-label="Search">
+                    </form>
+                </div>
+
+                <!-- Reset Map -->
+                <div class="uk-margin">
+
+                    <button id="reset-map"
+                            class="uk-button uk-button-primary uk-width-1-1"
+                            onclick="resetMap()">
+
                         <span uk-icon="refresh"></span>
                         Reset Map
+
                     </button>
-                    
+
+                </div>
+
                 </div>
             </div>
-        </nav>
-        
-        <div id="mainpage">
+                
             <div id="map"></div> 
         </div>
         
