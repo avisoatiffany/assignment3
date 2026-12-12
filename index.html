@@ -81,7 +81,7 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
             <div id="offcanvas-slide" uk-offcanvas="overlay: true; flip: true">
                 
                 <div class="uk-offcanvas-bar">
-                    <button class="uk-offcanvas-close uk-button-primary"
+                    <button class="uk-offcanvas-close"
                             type="button"
                             uk-close>
                     </button>
@@ -259,7 +259,11 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                 }
             }
 
-                
+            window.addEventListener('load', function() {
+                setTimeout(function() {
+                    UIkit.offcanvas('#offcanvas-slide').show();
+                }, 500);
+            });
             
         </script>
 
