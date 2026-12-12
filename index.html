@@ -101,7 +101,7 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                     </button>
 
                     <h3>Music Venues, Spaces, Studios, and Stores in Toronto</h3>
-
+                    <!-- search -->
                     <div class="uk-margin">
                     <label class="uk-form-label" for="search">Search by Neighbourhood</label>
                     <form class="uk-search uk-search-default uk-width-1-1"
@@ -115,7 +115,7 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                     </form>
                 </div>
 
-                <!-- Reset Map -->
+                <!-- Reset map -->
                 <div class="uk-margin">
 
                     <button id="reset-map"
@@ -171,14 +171,38 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                 ]);
             
                 neighbourhoodData = neighData;
-                
+
+                // render neighbourhood data
                 renderBoundaryData(neighbourhoodData);
-                
+                //connect points using turf.js
                 const linkedPoints = linkPointsbyArea(
                     mcspaceData,
                     neighbourhoodData
                     );
+                //find errors
+                console.log("Linked points:", linkedPoints);
+                console.table(
+                    linkedPoints.features.map(function(point) {
+                        return {
+                            name: point.properties.NAME,
+                            category: point.properties.CATEGORY,
+                            neighbourhood: point.properties.NEIGHBOURHOOD
+                        };
+                    })
+                );
+                const assignedPoints = linkedPoints.features.filter(
+                    point => point.properties.NEIGHBOURHOOD !== null
+                );
+        
+                const unassignedPoints = linkedPoints.features.filter(
+                    point => point.properties.NEIGHBOURHOOD === null
+                );
+        
+                console.log("Total points:", linkedPoints.features.length);
+                console.log("Assigned points:", assignedPoints.length);
+                console.log("Unassigned points:", unassignedPoints.length);
 
+                //render music spaces
                 renderPoints(linkedPoints, musicLayerGroup, 'microphone', 'NAME');
             })
             .catch(error => console.error('Error loading GeoJSON data:', error));
@@ -267,7 +291,7 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                 e.preventDefault();
             }); 
             // turf.js
-            function linkPointsbyArea(musicLayerGroup, neighbourhoodData) {
+            function linkPointsbyArea(musicData, neighbourhoodData) {
                 const points = turf.flatten(musicLayerGroup).features;
                 points.forEach(function(point) {
                     point.properties.NEIGHBOURHOOD = null;
@@ -278,7 +302,7 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                         }
                     });
                 });
-
+                // return linked GeoJSON FeatureCollection
                 return {
                     type: "FeatureCollection",
                     features: points
