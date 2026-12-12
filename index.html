@@ -34,7 +34,7 @@
         }
         
         /* Sidebar Toggle Button */
-        #sidebar-toggle {
+        #offcanvas-push {
             position: absolute;
             top: 20px;
             left: 20px;
@@ -145,7 +145,7 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                 fetch('data/Neighbourhood4326.geojson'),
                 fetch('data/Mcspace4326.geojson'),
             ])
-            .then(async function([neighRes, mcspaceRes, spacesRes]) {
+            .then(async function([neighRes, mcspaceRes]) {
                 if (!neighRes.ok || !mcspaceRes.ok) {
                     throw new Error('One or more GeoJSON files failed to load.');
                 }
