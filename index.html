@@ -492,10 +492,14 @@
                     features: filteredData
                 };
 
+               // Clear the previous list before redrawing the boundaries
+                selectedNeighbourhood = null;
+                document.getElementById('locationDetails').innerHTML = '';
+                
                 renderBoundaryData(filteredBoundaries);
-
+                
                 if (filteredData.length === 1) {
-                    focusNeighbourhood(filteredData[0].properties.AREA_NAME);
+                    selectNeighbourhood(filteredData[0].properties.AREA_NAME);
                 }
             }
 
