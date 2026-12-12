@@ -190,8 +190,13 @@
                 console.log("Assigned points:", assignedPoints.length);
                 console.log("Unassigned points:", unassignedPoints.length);
 
+                // Render only music spaces that fall inside a neighbourhood boundary
+                const withinBounds = {
+                    type: "FeatureCollection",
+                    features: assignedPoints
+                };
                 // Render music spaces
-                renderPoints(linkedPoints, musicLayerGroup, 'microphone', 'NAME');
+                renderPoints(withinBounds, musicLayerGroup, 'microphone', 'NAME');
             })
             .catch(error => console.error('Error loading GeoJSON data:', error));
 
