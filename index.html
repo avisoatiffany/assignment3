@@ -2,98 +2,76 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="author" content="Tiffany Ratsizafy">
-        <!-- Leaflet --> 
+        <!-- Leaflet -->
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
         <!-- UIkit -->
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.25.31/dist/css/uikit.min.css" />
         <script src="https://cdn.jsdelivr.net/npm/uikit@3.25.31/dist/js/uikit.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/uikit@3.25.31/dist/js/uikit-icons.min.js"></script>
-        <!-- Turf.js --> 
+        <!-- Turf.js -->
         <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
-        
-    <style>
-        html, body {
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-        }
-        
-        #mainpage {
-            width: 100%;
-            height: 100vh;
-            position: relative;
-        }
-        
-        #map {
-            width: 100%;
-            height: 100%;
-        }
 
-        #sidebar-toggle {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            left: auto;
-            z-index: 1000;
-        }
-        
-        #reset-toggle {
-            position: absolute;
-            top: 75px;
-            right: 20px;
-            z-index: 1000;
-        }
-    </style>
-    
-    <title>Wander Places</title>
+        <style>
+            html, body {
+                height: 100%;
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+            }
+
+            #mainpage {
+                width: 100%;
+                height: 100vh;
+                position: relative;
+            }
+
+            #map {
+                width: 100%;
+                height: 100%;
+            }
+
+            #sidebar-toggle {
+                position: absolute;
+                top: 20px;
+                right: 20px;
+                left: auto;
+                z-index: 1000;
+            }
+
+            #reset-toggle {
+                position: absolute;
+                top: 75px;
+                right: 20px;
+                z-index: 1000;
+            }
+        </style>
+
+        <title>Toronto Music Scene</title>
     </head>
 
-<!--
-TODO:
-- Connect music venues to neighbourhood boundaries using Turf.js
-- identify which music venues fall within each neighbourhood
-- improve search and filtering
-- Add leaflet spiderfy
-- improve UI components, animations, icons and media queries
-
-Data sources:
-https://open.toronto.ca/dataset/music-venues-spaces-studios-stores/
-https://open.toronto.ca/dataset/accelerators-incubators-coworking-spaces/
-
-Fields:
-Neighbourhood: AREA_ID, AREA_ATTR_ID, PARENT_AREA_ID, AREA_SHORT_CODE, AREA_LONG_CODE, AREA_NAME, geometry
-Music spaces: CATEGORY, NAME, WEBSITE, WARD, ADDRESS, PHONE, geometry
-
-Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit sidebar and responsive layout. Note that some markers are outside the TO boundary-->
-
-    
     <body>
         <div id="mainpage">
-           <!-- sidebar toggle -->
+            <!-- sidebar toggle -->
             <button id="sidebar-toggle"
-                    class="uk-button uk-button-default" 
+                    class="uk-button uk-button-default"
                     type="button"
                     uk-toggle="target: #offcanvas-slide">
-                
-                <span uk-icon="icon: menu"></span> 
-            </button> 
+                <span uk-icon="icon: menu"></span>
+            </button>
 
-            <!-- Reset Map Button -->
+            <!-- reset map button -->
             <button id="reset-toggle"
                     class="uk-button uk-button-default"
                     type="button"
                     onclick="resetMap()">
-
-            <span uk-icon="icon: refresh"></span>
-
+                <span uk-icon="icon: refresh"></span>
             </button>
+
             <!-- sidebar container -->
             <div id="offcanvas-slide" uk-offcanvas="overlay: true; flip: true">
-                
                 <div class="uk-offcanvas-bar">
                     <button class="uk-offcanvas-close"
                             type="button"
@@ -101,60 +79,79 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                     </button>
 
                     <h3>Music Venues, Spaces, Studios, and Stores in Toronto</h3>
+
                     <!-- search -->
                     <div class="uk-margin">
-                    <label class="uk-form-label" for="search">Search by Neighbourhood</label>
-                    <form class="uk-search uk-search-default uk-width-1-1"
-                        id="searchForm">
-                        <span uk-search-icon></span>
-                        <input class="uk-search-input"
-                               type="search"
-                               id="search"
-                               placeholder="Type to search..."
-                               aria-label="Search">
-                    </form>
-                </div>
+                        <label class="uk-form-label" for="search">Search by Neighbourhood</label>
+                        <form class="uk-search uk-search-default uk-width-1-1"
+                              id="searchForm">
+                            <span uk-search-icon></span>
+                            <input class="uk-search-input"
+                                   type="search"
+                                   id="search"
+                                   placeholder="Type to search..."
+                                   aria-label="Search">
+                        </form>
+                    </div>
 
-                <!-- Reset map -->
-                <div class="uk-margin">
-
-                    <button id="reset-map"
-                            class="uk-button uk-button-primary uk-width-1-1"
-                            onclick="resetMap()">
-
-                        <span uk-icon="refresh"></span>
-                        Reset Map
-
-                    </button>
-
-                </div>
-
+                    <!-- reset map -->
+                    <div class="uk-margin">
+                        <button id="reset-map"
+                                class="uk-button uk-button-primary uk-width-1-1"
+                                onclick="resetMap()">
+                            <span uk-icon="refresh"></span>
+                            Reset Map
+                        </button>
+                    </div>
                 </div>
             </div>
-                
-            <div id="map"></div> 
+
+            <div id="map"></div>
         </div>
-        
+
         <script>
-            // Display Map Tile
+            // Display map tile
             var map = L.map('map').setView([43.717864, -79.348984], 11);
-                L.tileLayer('https://api.maptiler.com/maps/openstreetmap/256/{z}/{x}/{y}.jpg?key=pvAYR61jpF66DNdIbXKL', {
+            L.tileLayer('https://api.maptiler.com/maps/openstreetmap/256/{z}/{x}/{y}.jpg?key=pvAYR61jpF66DNdIbXKL', {
                 maxZoom: 18,
                 attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>',
             }).addTo(map);
             map.invalidateSize();
 
-            window.addEventListener('resize', function() { //Recalculates the map dimensions when the browser window is resized
+            window.addEventListener('resize', function() {
                 map.invalidateSize({ pan: false });
             });
 
-            // Initalize datasets and associated error codes
+            
+            // Initialize datasets and layer references
             let neighbourhoodData = null;
-            let boundaryLayer = null; 
+            let boundaryLayer = null;
+            let boundaryLayersByName = {};
 
             const musicLayerGroup = L.layerGroup().addTo(map);
 
+            
+            // Highlight a neighbourhood polygon by AREA_NAME and zoom to its bounds
+            function focusNeighbourhood(neighbourhoodName) {
+                if (!boundaryLayer || !neighbourhoodName) return;
 
+                const targetLayer = boundaryLayersByName[neighbourhoodName];
+                if (!targetLayer) return;
+
+                boundaryLayer.resetStyle();
+                targetLayer.setStyle({
+                    fillOpacity: 0.50
+                });
+
+                if (targetLayer.getBounds && targetLayer.getBounds().isValid()) {
+                    map.fitBounds(targetLayer.getBounds(), {
+                        padding: [30, 30],
+                        maxZoom: 14
+                    });
+                }
+            }
+
+            
             // Load GeoJSON datasets
             Promise.all([
                 fetch('data/Neighbourhood4326.geojson'),
@@ -164,54 +161,46 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                 if (!neighRes.ok || !mcspaceRes.ok) {
                     throw new Error('One or more GeoJSON files failed to load.');
                 }
-            
+
                 const [neighData, mcspaceData] = await Promise.all([
                     neighRes.json(),
                     mcspaceRes.json(),
                 ]);
-            
+
                 neighbourhoodData = neighData;
 
-                // render neighbourhood data
+                // Render neighbourhood data
                 renderBoundaryData(neighbourhoodData);
-                //connect points using turf.js
+
+                // Connect points using Turf.js
                 const linkedPoints = linkPointsbyArea(
                     mcspaceData,
                     neighbourhoodData
-                    );
-                //find errors
-                console.log("Linked points:", linkedPoints);
-                console.table(
-                    linkedPoints.features.map(function(point) {
-                        return {
-                            name: point.properties.NAME,
-                            category: point.properties.CATEGORY,
-                            neighbourhood: point.properties.NEIGHBOURHOOD
-                        };
-                    })
                 );
+
                 const assignedPoints = linkedPoints.features.filter(
                     point => point.properties.NEIGHBOURHOOD !== null
                 );
-        
+
                 const unassignedPoints = linkedPoints.features.filter(
                     point => point.properties.NEIGHBOURHOOD === null
                 );
-        
+
                 console.log("Total points:", linkedPoints.features.length);
                 console.log("Assigned points:", assignedPoints.length);
                 console.log("Unassigned points:", unassignedPoints.length);
 
-                //render music spaces
+                // Render music spaces
                 renderPoints(linkedPoints, musicLayerGroup, 'microphone', 'NAME');
             })
             .catch(error => console.error('Error loading GeoJSON data:', error));
 
             // Render Music and Spaces Layer Using Turf.js and UIkit icons
             function renderPoints(data, group, iconName, nameField) {
+                group.clearLayers();
+
                 L.geoJSON(data, {
                     pointToLayer: (feature, latlng) => {
-                        // Create Leaflet marker
                         const marker = L.marker(latlng, {
                             icon: L.divIcon({
                                 className: 'point-marker-icon',
@@ -220,74 +209,84 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                                 iconAnchor: [17, 17]
                             })
                         });
-            
-                        // Initialize UIkit icon when marker is added
+
                         marker.on('add', function() {
-                            UIkit.icon(marker.getElement());
+                            const iconEl = marker.getElement()?.querySelector('[uk-icon]');
+                            if (iconEl) {
+                                UIkit.icon(iconEl);
+                            }
                         });
+
                         return marker;
                     },
-            
+
                     onEachFeature: (feature, layer) => {
                         const label =
                             feature.properties?.[nameField] ||
                             'Unnamed Location';
-            
+
                         layer.bindPopup(label);
+
+                        layer.on('click', function() {
+                            const neighbourhoodName = feature.properties?.NEIGHBOURHOOD;
+                            focusNeighbourhood(neighbourhoodName);
+                        });
                     }
                 }).addTo(group);
-            
-            }    
-            
-            // Render Neighboourhood Boundaries
+            }
+
+            // Render neighbourhood boundaries
             function renderBoundaryData(neighbourhoodData) {
                 if (boundaryLayer) {
                     map.removeLayer(boundaryLayer);
                 }
+                boundaryLayersByName = {};
+
                 boundaryLayer = L.geoJSON(neighbourhoodData, {
-                    style: function(feature) {
+                    style: function() {
                         return {
                             color: '#2F4F4F',
                             weight: 2,
                             opacity: 0.8,
-                            fillColor: '#778899', 
+                            fillColor: '#778899',
                             fillOpacity: 0.25
                         };
                     },
                     onEachFeature: function(feature, layer) {
                         const neighbourhoodName = feature.properties.AREA_NAME;
+                        if (neighbourhoodName) {
+                            boundaryLayersByName[neighbourhoodName] = layer;
+                        }
+
                         layer.bindPopup(neighbourhoodName);
-                        layer.on('click', function(e) {
-                            boundaryLayer.resetStyle();
-                            e.target.setStyle({
-                                fillOpacity: 0.50
-                            });
-                            map.fitBounds(e.target.getBounds(), {
-                                padding: [30, 30],
-                                maxZoom: 14
-                            });
+                        layer.on('click', function() {
+                            focusNeighbourhood(neighbourhoodName);
                         });
                     }
                 });
-                // Add Neighbourhood Boundary Layer to Map
+
                 boundaryLayer.addTo(map);
             }
-            // Filter by Neighbourhood Boundaries
-           function filterNeighbourhoods(keyword) {
+
+            // Filter by neighbourhood boundaries
+            function filterNeighbourhoods(keyword) {
                 if (!neighbourhoodData) return;
-            
+
                 const filteredData = neighbourhoodData.features.filter(function(feature) {
                     const neighbourhoodName = String(
                         feature.properties.AREA_NAME || ''
                     ).toLowerCase();
-            
+
                     return neighbourhoodName.includes(keyword);
                 });
+
                 const filteredBoundaries = {
                     type: "FeatureCollection",
                     features: filteredData
                 };
+
                 renderBoundaryData(filteredBoundaries);
+
                 if (filteredData.length === 1 && boundaryLayer && boundaryLayer.getBounds().isValid()) {
                     map.fitBounds(boundaryLayer.getBounds(), {
                         padding: [30, 30],
@@ -295,38 +294,41 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                     });
                 }
             }
-            // Event Listener for Neighbourhood Layer: Search Input
+
+            // Event listener for neighbourhood layer: search input
             const searchInput = document.getElementById('search');
             searchInput.addEventListener('input', function(e) {
                 const keyword = e.target.value.toLowerCase().trim();
                 filterNeighbourhoods(keyword);
             });
+
             document.getElementById('searchForm').addEventListener('submit', function(e) {
                 e.preventDefault();
-            }); 
-            // turf.js
+            });
+
+            // Turf.js point-in-polygon linking
             function linkPointsbyArea(mcspaceData, neighbourhoodData) {
                 const validFeatures = mcspaceData.features.filter(function(feature) {
                     return feature.geometry &&
                         ['Point', 'MultiPoint'].includes(feature.geometry.type);
                 });
-            
+
                 const skippedFeatures = mcspaceData.features.filter(function(feature) {
                     return !feature.geometry ||
                         !['Point', 'MultiPoint'].includes(feature.geometry.type);
                 });
-            
+
                 console.log("Valid point features:", validFeatures.length);
                 console.log("Skipped features:", skippedFeatures.length);
-            
+
                 const points = turf.flatten({
                     type: "FeatureCollection",
                     features: validFeatures
                 }).features;
-            
+
                 points.forEach(function(point) {
                     point.properties.NEIGHBOURHOOD = null;
-            
+
                     neighbourhoodData.features.forEach(function(neighbourhood) {
                         if (turf.booleanPointInPolygon(point, neighbourhood)) {
                             point.properties.NEIGHBOURHOOD =
@@ -334,18 +336,20 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                         }
                     });
                 });
-            
+
                 return {
                     type: "FeatureCollection",
                     features: points
                 };
             }
-            // Reset Map View
+
+            // Reset map view
             function resetMap() {
+                map.closePopup();
                 map.setView([43.717864, -79.348984], 11);
-               
+
                 document.getElementById('search').value = '';
-                
+
                 if (neighbourhoodData) {
                     renderBoundaryData(neighbourhoodData);
                 }
@@ -356,13 +360,6 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                     UIkit.offcanvas('#offcanvas-slide').show();
                 }, 500);
             });
-            
         </script>
-
     </body>
 </html>
-
-
-
-
-
