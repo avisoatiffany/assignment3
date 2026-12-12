@@ -56,7 +56,7 @@
     https://open.toronto.ca/dataset/music-venues-spaces-studios-stores/
     https://open.toronto.ca/dataset/accelerators-incubators-coworking-spaces/
 
-    to-do: add different icons based on the catogories, and a legend in the side bar
+    to-do: add different icons based on the catogories, and a legend in the side bar. add a "last refreshed" paragraph
     Fields:
     Neighbourhood: AREA_ID, AREA_ATTR_ID, PARENT_AREA_ID, AREA_SHORT_CODE, AREA_LONG_CODE, AREA_NAME, geometry
     Music spaces: CATEGORY, NAME, WEBSITE, WARD, ADDRESS, PHONE, geometry -->
@@ -103,6 +103,41 @@
                                    placeholder="Type to search..."
                                    aria-label="Search">
                         </form>
+                    </div>
+
+                    <!--filters-->
+                    <div class="uk-margin">
+                        <span class="uk-form-label uk-display-block uk-margin-small-bottom">Category</span>
+                        <div id="categoryBox"> class="uk-form-controls">
+                            <label class="uk-display-block uk-margin-small-bottom">
+                                <input class="uk-checkbox" type="checkbox" value="Alternative Spaces" checked onchange="updateCategoryFilter()">
+                                Alternative Spaces
+                            </label>
+                            <label class="uk-display-block uk-margin-small-bottom">
+                                <input class="uk-checkbox" type="checkbox" value="Instrument Stores" checked onchange="updateCategoryFilter()">
+                                Instrument Stores
+                            </label>
+                            <label class="uk-display-block uk-margin-small-bottom">
+                                <input class="uk-checkbox" type="checkbox" value="Multiuse Venues" checked onchange="updateCategoryFilter()">
+                                Multiuse Venues
+                            </label>
+                            <label class="uk-display-block uk-margin-small-bottom">
+                                <input class="uk-checkbox" type="checkbox" value="Music Venues" checked onchange="updateCategoryFilter()">
+                                Music Venues
+                            </label>
+                            <label class="uk-display-block uk-margin-small-bottom">
+                                <input class="uk-checkbox" type="checkbox" value="Record Stores" checked onchange="updateCategoryFilter()">
+                                Record Stores
+                            </label>
+                            <label class="uk-display-block uk-margin-small-bottom">
+                                <input class="uk-checkbox" type="checkbox" value="Recording Studios" checked onchange="updateCategoryFilter()">
+                                Recording Studios
+                            </label>
+                             <label class="uk-display-block uk-margin-small-bottom">
+                                <input class="uk-checkbox" type="checkbox" value="Rehearsal Studios" checked onchange="updateCategoryFilter()">
+                                Rehearsal Studios
+                            </label>
+                        </div>
                     </div>
 
                     <!-- reset map -->
