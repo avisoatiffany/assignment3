@@ -243,7 +243,50 @@
                 UIkit.offcanvas('#offcanvas-slide').show();
             }
 
+             // Render a scrollable list of the filtered venues within a neighbourhood
+            function renderSidebarList(neighbourhoodName) {
+                const container = document.getElementById('locationDetails');
+                if (!container || !withinBounds || !neighbourhoodData) return;
 
+                const neighbourhood = neighbourhoodData.features.find(function(feature) {
+                    return feature.properties.AREA_NAME === neighbourhoodName;
+                });
+                if (!neighbourhood) return;
+
+                const selectedCategories = getSelectCategories();
+                const venues = turf.pointsWithinPolygon(withinBounds, neighbourhood).features
+                    .filter(function(feature) {
+                        return selectedCategories.includes(feature.properties.CATEGORY);
+                    });
+
+                const items = venues.map(function(feature) {
+                    const props = feature.properties;
+                    const website = props.WEBSITE
+                        ? `<br><a href="${props.WEBSITE}" target="_blank" rel="noopener noreferrer">Website</a>`
+                        : '';
+
+                    return `<li>
+                        <strong>${props.NAME || 'Unnamed Location'}</strong><br>
+                        ${props.CATEGORY}<br>
+                        ${props.ADDRESS || 'N/A'}${website}
+                    </li>`;
+                }).join('');
+
+                container.innerHTML = `
+                    <h4>${neighbourhoodName} (${venues.length})</h4>
+                    <div class="uk-overflow-auto" style="max-height: 50vh;">
+                        ${items ? `<ul class="uk-list uk-list-divider">${items}</ul>` : '<p>No venues match the selected categories.</p>'}
+                    </div>
+                `;
+            }
+
+            // Show the venue list and open the sidebar
+            function selectNeighbourhood(neighbourhoodName) {
+                selectedNeighbourhood = neighbourhoodName;
+                focusNeighbourhood(neighbourhoodName);
+                renderSidebarList(neighbourhoodName);
+                UIkit.offcanvas('#offcanvas-slide').show();
+            }
             // Highlight a neighbourhood polygon by AREA_NAME and zoom to its bounds
             function focusNeighbourhood(neighbourhoodName) {
                 if (!boundaryLayer || !neighbourhoodName) return;
