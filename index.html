@@ -209,21 +209,35 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
 
             // Render Music and Spaces Layer Using Turf.js and UIkit icons
             function renderPoints(data, group, iconName, nameField) {
-                L.geoJSON(turf.flatten(data), {
-                    pointToLayer: (feature, latlng) => L.marker(latlng, {
-                        icon: L.divIcon({
-                            className: 'point-marker-icon',
-                            html: `<span uk-icon="icon: ${iconName}"></span>`,
-                            iconSize: [34, 34],
-                            iconAnchor: [17, 17]
-                        })
-                    }),
+                L.geoJSON(data, {
+                    pointToLayer: (feature, latlng) => {
+                        // Create Leaflet marker
+                        const marker = L.marker(latlng, {
+                            icon: L.divIcon({
+                                className: 'point-marker-icon',
+                                html: `<span uk-icon="icon: ${iconName}"></span>`,
+                                iconSize: [34, 34],
+                                iconAnchor: [17, 17]
+                            })
+                        });
+            
+                        // Initialize UIkit icon when marker is added
+                        marker.on('add', function() {
+                            UIkit.icon(marker.getElement());
+                        });
+                        return marker;
+                    },
+            
                     onEachFeature: (feature, layer) => {
-                        const label = feature.properties?.[nameField] || 'Unnamed Location';
+                        const label =
+                            feature.properties?.[nameField] ||
+                            'Unnamed Location';
+            
                         layer.bindPopup(label);
                     }
                 }).addTo(group);
-            }                        
+            
+            }    
             
             // Render Neighboourhood Boundaries
             function renderBoundaryData(neighbourhoodData) {
@@ -291,10 +305,28 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                 e.preventDefault();
             }); 
             // turf.js
-            function linkPointsbyArea(musicData, neighbourhoodData) {
-                const points = turf.flatten(musicLayerGroup).features;
+            function linkPointsbyArea(mcspaceData, neighbourhoodData) {
+                const validFeatures = mcspaceData.features.filter(function(feature) {
+                    return feature.geometry &&
+                        ['Point', 'MultiPoint'].includes(feature.geometry.type);
+                });
+            
+                const skippedFeatures = mcspaceData.features.filter(function(feature) {
+                    return !feature.geometry ||
+                        !['Point', 'MultiPoint'].includes(feature.geometry.type);
+                });
+            
+                console.log("Valid point features:", validFeatures.length);
+                console.log("Skipped features:", skippedFeatures.length);
+            
+                const points = turf.flatten({
+                    type: "FeatureCollection",
+                    features: validFeatures
+                }).features;
+            
                 points.forEach(function(point) {
                     point.properties.NEIGHBOURHOOD = null;
+            
                     neighbourhoodData.features.forEach(function(neighbourhood) {
                         if (turf.booleanPointInPolygon(point, neighbourhood)) {
                             point.properties.NEIGHBOURHOOD =
@@ -302,13 +334,12 @@ Plan: Turf.js tag() > JS filter > Leaflet markers, popups, spiderfy > UIkit side
                         }
                     });
                 });
-                // return linked GeoJSON FeatureCollection
+            
                 return {
                     type: "FeatureCollection",
                     features: points
                 };
             }
-
             // Reset Map View
             function resetMap() {
                 map.setView([43.717864, -79.348984], 11);
