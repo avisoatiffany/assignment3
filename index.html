@@ -252,7 +252,20 @@
             // make UIkit categories functional using JS 
             function getSelectCategories() {
                 const checkedBoxes = document.querySelectorALL('#categoryBox' input[type="checkbox"]:checked');
-                return Array.from() //CONTINUE HERE
+                return Array.from(checkedBoxes).map(function(cb) {
+                    return cb.value;
+                });
+                const filteredCollection = {
+                    type: "FeatureCollection",
+                    features: filteredFeature
+                };
+                renderPoints (
+                    limitPointsByZoom(filteredCollection, map.getZoom()),
+                    musiclayerGroup,
+                    'microphone',
+                    'NAME'
+                );
+
             }
 
             // Load GeoJSON datasets
@@ -305,7 +318,7 @@
 
             map.on('zoomend', function() {
                 if (withinBounds) {
-                    renderPoints(limitPointsByZoom(withinBounds, map.getZoom()), musicLayerGroup, 'microphone', 'NAME');
+                    updateCategoryFilter();
                 }
             });
 
@@ -454,6 +467,11 @@
 
                 document.getElementById('search').value = '';
                 document.getElementById('locationDetails').innerHTML = '';
+
+                document.querySelectorAll('#categoryBox input[type="checkbox]').forEach(function(cb) {
+                    cb.checked = true;
+                });
+                updateCategoryFilter();
 
                 if (neighbourhoodData) {
                     renderBoundaryData(neighbourhoodData);
