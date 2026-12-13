@@ -58,6 +58,17 @@
                 text-align: center;
                 box-sizing: border-box;
             }
+
+            .point-marker-icon {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #ffffff;
+                border: 2px solid currentColor;
+                border-radius: 50%;
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+                box-sizing: border-box;
+            }
         </style>
 
         <title>Toronto Music Scene</title>
@@ -200,6 +211,16 @@
                 'Recording Studios': 'microphone',
                 'Rehearsal Studios': 'microphone'
             };
+
+            const categoryCOlors = {
+                'Alternative Spaces': '#ffa07a',
+                'Instrument Stores': '#9370db',
+                'Multiuse Venues': '#ffa07a',
+                'Music Venues': '#6b8e23',
+                'Record Stores': '#9370db',
+                'Recording Studios': '#6b8e23',
+                'Rehearsal Studios': '#6b8e23'
+            }
             const musicLayerGroup = L.layerGroup().addTo(map);
             const countLayerGroup = L.layerGroup().addTo(map);
 
@@ -360,6 +381,7 @@
                         filteredCollection,
                         musicLayerGroup,
                         categoryIcons,
+                        categoryColors,
                         'NAME'
                     );
                 }
@@ -421,13 +443,17 @@
             });
 
             // Render music layer using Turf.js and UIkit icons
-            function renderPoints(data, group, iconMap, nameField) {
+            function renderPoints(data, group, iconMap, colorMap, nameField) {
                 L.geoJSON(data, {
                     pointToLayer: (feature, latlng) => {
+                        const category = (feature.properties?.CATEGORY || '').trim();
+                        const iconName = (iconMap && iconMap[category]) || 'location';
+                        const color = (colorMap && colorMap[category]) || '#2F4F4F';
+                        
                         const marker = L.marker(latlng, {
                             icon: L.divIcon({
                                 className: 'point-marker-icon',
-                                html: `<span uk-icon="icon: ${iconMap}"></span>`,
+                                html: `<span uk-icon="icon: ${iconName}"></span>`,
                                 iconSize: [34, 34],
                                 iconAnchor: [17, 17]
                             })
@@ -435,8 +461,12 @@
 
                         marker.on('add', function() {
                             const iconEl = marker.getElement()?.querySelector('[uk-icon]');
-                            if (iconEl) {
+                            if (iconEl && window.UIkit) {
                                 UIkit.icon(iconEl);
+                            }
+                            const markerEl = marker.getElement();
+                            if (markerEl) {
+                                markerEl.style.color = color;
                             }
                         });
 
