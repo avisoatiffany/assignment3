@@ -47,7 +47,24 @@
                 right: 20px;
                 z-index: 1000;
             }
-
+            
+            #categoryBox input[type="checkbox"][value="Alternative Spaces"]:checked,
+            #categoryBox input[type="checkbox"][value="Multiuse Venues"]:checked {
+                background-color: #ffa07a;
+                border-color: #ffa07a;
+            }
+            #categoryBox input[type="checkbox"][value="Instrument Stores"]:checked,
+            #categoryBox input[type="checkbox"][value="Record Stores"]:checked {
+                background-color: #9370db;
+                border-color: #9370db;
+            }
+            #categoryBox input[type="checkbox"][value="Music Venues"]:checked,
+            #categoryBox input[type="checkbox"][value="Recording Studios"]:checked,
+            #categoryBox input[type="checkbox"][value="Rehearsal Studios"]:checked {
+                background-color: #6b8e23;
+                border-color: #6b8e23;
+            }
+            
             .count-label {
                 width: 26px;
                 height: 26px;
@@ -222,7 +239,8 @@
                 'Record Stores': '#9370db',
                 'Recording Studios': '#6b8e23',
                 'Rehearsal Studios': '#6b8e23'
-            }
+            };
+            
             const musicLayerGroup = L.layerGroup().addTo(map);
             const countLayerGroup = L.layerGroup().addTo(map);
 
