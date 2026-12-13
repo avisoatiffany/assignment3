@@ -233,6 +233,7 @@
             let boundaryLayer = null;
             let withinBounds = null;
             let selectedNeighbourhood = null;
+            let selectedFeature = null;
 
             // Counts show below this zoom level, markers at or above it
             const MARKER_ZOOM = 13;
@@ -349,6 +350,7 @@
 
             // Show the venue list and open the sidebar
             function selectNeighbourhood(neighbourhoodName) {
+                selectedFeature = null;
                 selectedNeighbourhood = neighbourhoodName;
                 focusNeighbourhood(neighbourhoodName);
                 renderSidebarList(neighbourhoodName);
@@ -391,7 +393,20 @@
 
             function updateCategoryFilter() {
                 if (!withinBounds) return;
+                musicLayerGroup.clearLayers();
+                countLayerGroup.clearLayers();
 
+                if (selectedFeatures) {
+                    renderPoints(
+                        { type: "FeatureCollection", features: [selectedFeature] },
+                        musicLayerGroup,
+                        categoryIcons,
+                        categoryColors,
+                        'NAME'
+                    );
+                    return;
+                }
+                
                 if (selectedNeighbourhood) {
                     renderSidebarList(selectedNeighbourhood);
                 }
@@ -512,9 +527,11 @@
                     onEachFeature: (feature, layer) => {
                         layer.on('click', function() {
                             selectedNeighbourhood = null;
+                            selectedFeature = feature;
                             renderSidebarDetails(feature);
                             const neighbourhoodName = feature.properties?.NEIGHBOURHOOD;
                             focusNeighbourhood(neighbourhoodName);
+                            updateCategoryFilter();
                         });
                     }
                 }).addTo(group);
@@ -584,6 +601,9 @@
             searchInput.addEventListener('input', function(e) {
                 const keyword = e.target.value.toLowerCase().trim();
                 filterNeighbourhoods(keyword);
+
+                selectedFeature = null;
+                selectedNeighbourhood = null;
             });
 
             document.getElementById('searchForm').addEventListener('submit', function(e) {
@@ -629,7 +649,9 @@
 
             // Reset map view
             function resetMap() {
+                selectedFeature = null;
                 selectedNeighbourhood = null;
+               
                 map.closePopup();
                 map.setView([43.717864, -79.348984], 11);
 
