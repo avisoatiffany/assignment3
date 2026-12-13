@@ -133,7 +133,7 @@
             <button id="reset-toggle"
                     class="uk-button uk-button-default"
                     type="button"
-                    onclick="resetMap()">
+                    onclick="resetIcons()">
                 <span uk-icon="icon: refresh"></span>
             </button>
 
@@ -667,7 +667,14 @@
                     renderBoundaryData(neighbourhoodData);
                 }
             }
-
+            
+            function resetIcons() {
+                selectedFeature = null;
+                document.querySelectorAll('#categoryBox input[type="checkbox"]').forEach(function(cb) {
+                    cb.checked = true;
+                });
+                updateCategoryFilter();
+            }
             window.addEventListener('load', function() {
                 setTimeout(function() {
                     UIkit.offcanvas('#offcanvas-slide').show();
