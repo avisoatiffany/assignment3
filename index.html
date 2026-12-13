@@ -33,19 +33,29 @@
                 height: 100%;
             }
 
-            #sidebar-toggle {
-                position: absolute;
+           #sidebar-toggle {
+                left: 20px;
+                right: auto;
                 bottom: 20px;
-                right: 20px;
-                left: auto;
-                z-index: 1000;
+                background-color: #2F4F4F;
+                color: #ffffff;
+                border: 1px solid #2F4F4F;
             }
-
+            
             #reset-toggle {
-                position: absolute;
+                left: 20px;
+                right: auto;
                 bottom: 75px;
-                right: 20px;
-                z-index: 1000;
+                background-color: #2F4F4F;
+                color: #ffffff;
+                border: 1px solid #2F4F4F;
+            }
+            
+            #sidebar-toggle:hover,
+            #reset-toggle:hover {
+                background-color: #1f3535;
+                color: #ffffff;
+                border-color: #1f3535;
             }
             
             #categoryBox input[type="checkbox"][value="Alternative Spaces"]:checked,
