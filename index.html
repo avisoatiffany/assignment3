@@ -191,6 +191,15 @@
             // Counts show below this zoom level, markers at or above it
             const MARKER_ZOOM = 13;
 
+            const categoryIcons = {
+                'Alternative Spaces': 'home',
+                'Instrument Stores': 'cart',
+                'Multiuse Venues': 'home',
+                'Music Venues': 'microphone',
+                'Record Stores': 'cart',
+                'Recording Studios': 'microphone',
+                'Rehearsal Studios': 'microphone'
+            };
             const musicLayerGroup = L.layerGroup().addTo(map);
             const countLayerGroup = L.layerGroup().addTo(map);
 
@@ -412,13 +421,13 @@
             });
 
             // Render music layer using Turf.js and UIkit icons
-            function renderPoints(data, group, iconName, nameField) {
+            function renderPoints(data, group, categoryIcons, nameField) {
                 L.geoJSON(data, {
                     pointToLayer: (feature, latlng) => {
                         const marker = L.marker(latlng, {
                             icon: L.divIcon({
                                 className: 'point-marker-icon',
-                                html: `<span uk-icon="icon: ${iconName}"></span>`,
+                                html: `<span uk-icon="icon: ${categoryIcons}"></span>`,
                                 iconSize: [34, 34],
                                 iconAnchor: [17, 17]
                             })
