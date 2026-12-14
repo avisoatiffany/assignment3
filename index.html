@@ -33,28 +33,33 @@
                 height: 100%;
             }
 
-           #sidebar-toggle {
+                
+           #sidebar-toggle,
+           #reset-toggle {
                 position: absolute;
-                bottom: 20px;
                 left: 20px;
                 right: auto;
-                top: auto;
                 z-index: 1005;
+                width: 30px;
+                height: 30px;
+                padding: 0;
+                top: auto;
+                min-height: 0; 
+                display: flex;
+                align-items: center;
+                justify-content: center;
                 background-color: #ffffff;
                 color: #708090;
                 border: 1px solid #2F4F4F;
+                border-radius: 4px;
             }
             
             #reset-toggle {
-                position: absolute;
-                bottom: 75px;
-                left: 20px;
-                right: auto;
-                top: auto;
-                z-index: 1005;
-                background-color: #ffffff;
-                color: #708090;
-                border: 1px solid #2F4F4F;
+                bottom: 62px;
+            }
+
+            #sidebar-toggle {
+                bottom: 20px;
             }
             
             #sidebar-toggle:hover,
@@ -126,7 +131,7 @@
                     class="uk-button uk-button-default"
                     type="button"
                     uk-toggle="target: #offcanvas-slide">
-                <span uk-icon="icon: menu"></span>
+                <span uk-icon="icon: menu; ratio: 0.85"></span>
             </button>
 
             <!-- reset map button -->
@@ -134,7 +139,7 @@
                     class="uk-button uk-button-default"
                     type="button"
                     onclick="resetIcons()">
-                <span uk-icon="icon: refresh"></span>
+                <span uk-icon="icon: refresh; ratio: 0.85"></span>
             </button>
 
             <!-- sidebar container -->
