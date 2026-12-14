@@ -233,7 +233,7 @@
                         <button id="reset-map"
                                 class="uk-button uk-button-primary uk-width-1-1"
                                 onclick="resetMap()">
-                            <span uk-icon="refresh"; ratio: 0.8></span>
+                            <span uk-icon="refresh; ratio: 0.8"></span>
                             Reset Map
                         </button>
                     </div>
@@ -270,6 +270,7 @@
             // Counts show below this zoom level, markers at or above it
             const MARKER_ZOOM = 13;
 
+            // Create distinc icons and colours for each category to help users find what they are looking for
             const categoryIcons = {
                 'Alternative Spaces': 'home',
                 'Instrument Stores': 'cart',
@@ -279,7 +280,6 @@
                 'Recording Studios': 'microphone',
                 'Rehearsal Studios': 'microphone'
             };
-
             const categoryColors = {
                 'Alternative Spaces': '#ffa07a',
                 'Instrument Stores': '#9370db',
@@ -289,7 +289,8 @@
                 'Recording Studios': '#6b8e23',
                 'Rehearsal Studios': '#6b8e23'
             };
-            
+
+            // Separate the layer music and count layer groups so the interaction for markers and count icons can be customized 
             const musicLayerGroup = L.layerGroup().addTo(map);
             const countLayerGroup = L.layerGroup().addTo(map);
 
@@ -320,19 +321,18 @@
                 });
             }
 
-
-            // Render NAME, WEBSITE, and ADDRESS inside the sidebar
+            // Render NAME, WEBSITE, and ADDRESS for a single selected venue inside the sidebar using JS
             function renderSidebarDetails(feature) {
                 const container = document.getElementById('locationDetails');
                 if (!container || !feature || !feature.properties) return;
-
+                
                 const props = feature.properties;
                 const name = props.NAME || 'Unnamed Location';
                 const address = props.ADDRESS || 'N/A';
                 const website = props.WEBSITE
                     ? `<a href="${props.WEBSITE}" target="_blank" rel="noopener noreferrer">${props.WEBSITE}</a>`
                     : 'N/A';
-
+                // Prepare clickable links to websites
                 container.innerHTML = `
                     <h4>${name}</h4>
                     <p><strong>Address:</strong> ${address}</p>
@@ -351,8 +351,9 @@
                 const neighbourhood = neighbourhoodData.features.find(function(feature) {
                     return feature.properties.AREA_NAME === neighbourhoodName;
                 });
+                // use Turf.js
                 if (!neighbourhood) return;
-
+                
                 const selectedCategories = getSelectCategories();
                 const venues = turf.pointsWithinPolygon(withinBounds, neighbourhood).features
                     .filter(function(feature) {
@@ -371,7 +372,7 @@
                         ${props.ADDRESS || 'N/A'}${website}
                     </li>`;
                 }).join('');
-
+                // create an error message if venue does not have a category assigned in the dataset
                 container.innerHTML = `
                     <h4>${neighbourhoodName} (${venues.length})</h4>
                     <div class="uk-overflow-auto" style="max-height: 50vh;">
@@ -699,7 +700,8 @@
                     renderBoundaryData(neighbourhoodData);
                 }
             }
-            
+
+            // Reset isolated icon and category filters without moving the map
             function resetIcons() {
                 selectedFeature = null;
                 document.querySelectorAll('#categoryBox input[type="checkbox"]').forEach(function(cb) {
